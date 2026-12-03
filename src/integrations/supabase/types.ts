@@ -174,6 +174,43 @@ export type Database = {
         }
         Relationships: []
       }
+      client_link_warnings: {
+        Row: {
+          candidatos: number
+          client_id_escolhido: string | null
+          client_name: string
+          created_at: string
+          id: string
+          motivo: string
+          registro_id: string
+          revisado: boolean
+          tabela: string
+        }
+        ComputedFields: never
+        Insert: {
+          candidatos: number
+          client_id_escolhido?: string | null
+          client_name: string
+          created_at?: string
+          id?: string
+          motivo: string
+          registro_id: string
+          revisado?: boolean
+          tabela: string
+        }
+        Update: {
+          candidatos?: number
+          client_id_escolhido?: string | null
+          client_name?: string
+          created_at?: string
+          id?: string
+          motivo?: string
+          registro_id?: string
+          revisado?: boolean
+          tabela?: string
+        }
+        Relationships: []
+      }
       client_notes: {
         Row: {
           author_id: string

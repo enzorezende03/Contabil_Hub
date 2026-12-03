@@ -177,8 +177,8 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
           {is2M && (
             <>
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Competência início</Label><Input type="month" disabled={!editable} value={toMonth(form.competencia_inicio)} onChange={(e) => set("competencia_inicio", fromMonth(e.target.value))} /></div>
-                <div><Label>Competência fim</Label><Input type="month" disabled={!editable} value={toMonth(form.competencia_fim)} onChange={(e) => set("competencia_fim", fromMonth(e.target.value))} /></div>
+                <div><Label htmlFor="od-1">Competência início</Label><Input id="od-1" type="month" disabled={!editable} value={toMonth(form.competencia_inicio)} onChange={(e) => set("competencia_inicio", fromMonth(e.target.value))} /></div>
+                <div><Label htmlFor="od-2">Competência fim</Label><Input id="od-2" type="month" disabled={!editable} value={toMonth(form.competencia_fim)} onChange={(e) => set("competencia_fim", fromMonth(e.target.value))} /></div>
               </div>
               <div>
                 <Label>Serviços</Label>
@@ -192,7 +192,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
                     <SelectContent>{members.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div><Label>Prazo sugerido 2M</Label><Input type="date" disabled={!editable} value={form.prazo_sugerido_2m || ""} onChange={(e) => set("prazo_sugerido_2m", e.target.value)} /></div>
+                <div><Label htmlFor="od-3">Prazo sugerido 2M</Label><Input id="od-3" type="date" disabled={!editable} value={form.prazo_sugerido_2m || ""} onChange={(e) => set("prazo_sugerido_2m", e.target.value)} /></div>
               </div>
             </>
           )}
@@ -204,9 +204,9 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Responsável do parceiro</Label><Input disabled={!editable} value={form.responsavel_parceiro || ""} onChange={(e) => set("responsavel_parceiro", e.target.value)} /></div>
-            <div><Label>Prazo do parceiro</Label><Input type="date" disabled={!editable} value={form.prazo_parceiro || ""} onChange={(e) => set("prazo_parceiro", e.target.value)} /></div>
-            <div><Label>Data de conclusão</Label><Input type="date" disabled={!editable} value={form.concluida_em || ""} onChange={(e) => set("concluida_em", e.target.value)} /></div>
+            <div><Label htmlFor="od-4">Responsável do parceiro</Label><Input id="od-4" disabled={!editable} value={form.responsavel_parceiro || ""} onChange={(e) => set("responsavel_parceiro", e.target.value)} /></div>
+            <div><Label htmlFor="od-5">Prazo do parceiro</Label><Input id="od-5" type="date" disabled={!editable} value={form.prazo_parceiro || ""} onChange={(e) => set("prazo_parceiro", e.target.value)} /></div>
+            <div><Label htmlFor="od-6">Data de conclusão</Label><Input id="od-6" type="date" disabled={!editable} value={form.concluida_em || ""} onChange={(e) => set("concluida_em", e.target.value)} /></div>
             <div>
               <Label>Situação</Label>
               <Select disabled={!editable || (!is2M && !partnerCanSetSituacao)} value={form.situacao} onValueChange={(v) => set("situacao", v)}>
@@ -281,7 +281,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
           </ol>
           {editable && (
             <div className="space-y-2 rounded-md border p-2">
-              <Textarea placeholder="Registrar nota..." value={note} onChange={(e) => setNote(e.target.value)} />
+              <Textarea aria-label="Nota" placeholder="Registrar nota..." value={note} onChange={(e) => setNote(e.target.value)} />
               <input ref={fileRef} type="file" multiple accept={ATTACHMENT_ACCEPT} className="hidden"
                 onChange={(e) => { setFiles((f) => [...f, ...Array.from(e.target.files || [])]); e.target.value = ""; }} />
               {files.length > 0 && (

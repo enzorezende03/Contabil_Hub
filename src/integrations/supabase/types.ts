@@ -200,9 +200,11 @@ export type Database = {
           acesso_contabil_em: string | null
           acesso_documentos: boolean
           acesso_documentos_em: string | null
+          acesso_documentos_marcado_em: string | null
           acesso_documentos_por: string | null
           acesso_ecac: boolean
           acesso_ecac_em: string | null
+          acesso_ecac_marcado_em: string | null
           acesso_ecac_por: string | null
           acessos_revogados: boolean
           acessos_revogados_em: string | null
@@ -230,9 +232,11 @@ export type Database = {
           acesso_contabil_em?: string | null
           acesso_documentos?: boolean
           acesso_documentos_em?: string | null
+          acesso_documentos_marcado_em?: string | null
           acesso_documentos_por?: string | null
           acesso_ecac?: boolean
           acesso_ecac_em?: string | null
+          acesso_ecac_marcado_em?: string | null
           acesso_ecac_por?: string | null
           acessos_revogados?: boolean
           acessos_revogados_em?: string | null
@@ -259,9 +263,11 @@ export type Database = {
           acesso_contabil_em?: string | null
           acesso_documentos?: boolean
           acesso_documentos_em?: string | null
+          acesso_documentos_marcado_em?: string | null
           acesso_documentos_por?: string | null
           acesso_ecac?: boolean
           acesso_ecac_em?: string | null
+          acesso_ecac_marcado_em?: string | null
           acesso_ecac_por?: string | null
           acessos_revogados?: boolean
           acessos_revogados_em?: string | null

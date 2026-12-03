@@ -57,6 +57,13 @@
       "when": 1796310090213,
       "tag": "0007_client_link_matriz_avisos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796310277804,
+      "tag": "0008_demonstracoes_view_active_staff",
+      "breakpoints": true
     }
   ]
 }

@@ -71,6 +71,27 @@
       "when": 1796311319273,
       "tag": "0009_terceirizacao_telas",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796318239599,
+      "tag": "0010_revisor_parceiro_automatico",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796318317743,
+      "tag": "0011_parceiro_le_respostas_pendencia",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796318532072,
+      "tag": "0012_terceirizacao_anexos_delete",
+      "breakpoints": true
     }
   ]
 }

@@ -46,7 +46,7 @@ export function ReenviarRevisaoDialog({
   apontamentosAnteriores = [],
   onSubmitted,
 }: ReenviarRevisaoDialogProps) {
-  const { user } = useAuth();
+  const { user, isPartner } = useAuth();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<PendingFile[]>([]);
@@ -129,7 +129,7 @@ export function ReenviarRevisaoDialog({
       toast.error(`Faltando: ${missing.map((t) => TIPO_DEMONSTRATIVO_LABEL[t]).join(", ")}`);
       return;
     }
-    if (!reviewerId) {
+    if (!reviewerId && !isPartner) {
       toast.error("Selecione a analista responsável pela revisão.");
       return;
     }
@@ -160,7 +160,7 @@ export function ReenviarRevisaoDialog({
           status: "aguardando",
           submitted_by: user.id,
           review_summary: resumo || null,
-          reviewer_id: reviewerId,
+          reviewer_id: isPartner ? user.id : reviewerId, // parceiro: o servidor define o revisor
           reviewer_assigned_at: new Date().toISOString(),
         })
         .select("id")
@@ -314,6 +314,9 @@ export function ReenviarRevisaoDialog({
             </div>
           )}
 
+          {isPartner ? (
+            <p className="text-xs text-muted-foreground rounded-md border bg-muted/40 p-2">A revisão será feita pelo responsável 2M do vínculo.</p>
+          ) : (
           <div className="space-y-1.5">
             <Label className="text-xs">Analista responsável pela revisão *</Label>
             <ReviewerPicker
@@ -327,6 +330,7 @@ export function ReenviarRevisaoDialog({
               </p>
             )}
           </div>
+          )}
 
           <div className="space-y-1.5">
             <Label className="text-xs">Resumo das correções (vai para a revisora)</Label>
@@ -342,7 +346,7 @@ export function ReenviarRevisaoDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>Cancelar</Button>
-          <Button onClick={handleSubmit} disabled={submitting || pending.length === 0 || missing.length > 0 || !reviewerId}>
+          <Button onClick={handleSubmit} disabled={submitting || pending.length === 0 || missing.length > 0 || (!reviewerId && !isPartner)}>
             {submitting ? "Enviando..." : "Reenviar para revisão"}
           </Button>
         </DialogFooter>

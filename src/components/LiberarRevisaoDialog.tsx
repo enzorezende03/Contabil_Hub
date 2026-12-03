@@ -48,7 +48,7 @@ export function LiberarRevisaoDialog({
   year,
   defaultMonth,
 }: LiberarRevisaoDialogProps) {
-  const { user } = useAuth();
+  const { user, isPartner } = useAuth();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [month, setMonth] = useState<string>(defaultMonth || "12");
@@ -122,7 +122,7 @@ export function LiberarRevisaoDialog({
       toast.error(`Faltando: ${missing.map((t) => TIPO_DEMONSTRATIVO_LABEL[t]).join(", ")}`);
       return;
     }
-    if (!reviewerId) {
+    if (!reviewerId && !isPartner) {
       toast.error("Selecione a analista responsável pela revisão.");
       return;
     }
@@ -162,7 +162,7 @@ export function LiberarRevisaoDialog({
           cycle_number: nextCycle,
           status: "aguardando",
           submitted_by: user.id,
-          reviewer_id: reviewerId,
+          reviewer_id: isPartner ? user.id : reviewerId, // parceiro: o servidor define o revisor
           reviewer_assigned_at: new Date().toISOString(),
         })
         .select("id")
@@ -285,7 +285,9 @@ export function LiberarRevisaoDialog({
             )}
           </div>
 
-          {/* Reviewer picker */}
+          {isPartner ? (
+            <p className="text-xs text-muted-foreground rounded-md border bg-muted/40 p-2">A revisão será feita pelo responsável 2M do vínculo.</p>
+          ) : (
           <div className="space-y-1.5">
             <Label className="text-xs">Analista responsável pela revisão *</Label>
             <ReviewerPicker
@@ -302,6 +304,7 @@ export function LiberarRevisaoDialog({
               </p>
             )}
           </div>
+          )}
 
           {/* Drop area */}
           <div>
@@ -365,7 +368,7 @@ export function LiberarRevisaoDialog({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={submitting || pending.length === 0 || missing.length > 0 || !reviewerId}
+            disabled={submitting || pending.length === 0 || missing.length > 0 || (!reviewerId && !isPartner)}
           >
             {submitting ? "Enviando..." : "Liberar para revisão"}
           </Button>

@@ -1,5 +1,5 @@
 import { getIsPartner, fetchPartnerClientRows } from "@/lib/outsourcing";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import AppLayout from "@/components/AppLayout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,9 +35,10 @@ import { cn } from "@/lib/utils";
 interface ClientRow { id: string; razao_social: string; cnpj: string; unidade: string | null; }
 
 export default function PendenciasPage() {
-  const { user, profile } = useAuth();
+  const { user, profile, isPartner } = useAuth();
   const role = profile?.role || "";
-  const canBulkManage = role === "coordenacao" || role === "analista";
+  // Parceiro externo: só ver, responder itens, comentar e anexar.
+  const canBulkManage = !isPartner && (role === "coordenacao" || role === "analista");
   const qc = useQueryClient();
   const [tab, setTab] = useState<"externas" | "internas" | "resolvidas">("externas");
   const [search, setSearch] = useState("");
@@ -190,9 +191,11 @@ export default function PendenciasPage() {
             <p className="text-sm text-muted-foreground">Painel de cobrança · internas e externas</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button onClick={() => setCreateOpen(true)} disabled={!clients.length}>
-              <Plus className="w-4 h-4 mr-1" /> Nova pendência
-            </Button>
+            {!isPartner && (
+              <Button onClick={() => setCreateOpen(true)} disabled={!clients.length}>
+                <Plus className="w-4 h-4 mr-1" /> Nova pendência
+              </Button>
+            )}
           </div>
         </header>
 
@@ -246,12 +249,12 @@ export default function PendenciasPage() {
                 </SelectContent>
               </Select>
             )}
-            <button
+            {!isPartner && <button
               onClick={() => setFilterCobrarHoje((v) => !v)}
               className={cn("h-8 px-3 text-xs rounded-md border transition-colors", filterCobrarHoje ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted")}
             >
               {filterCobrarHoje ? "✓ " : ""}Para cobrar hoje
-            </button>
+            </button>}
             <span className="ml-auto text-xs text-muted-foreground">{filtered.length} pendência(s)</span>
           </div>
 
@@ -310,7 +313,8 @@ export default function PendenciasPage() {
                     onDetalhes={() => setDetailsPendency(p)}
                     onExcluir={() => setDeletePendency(p)}
                     onReassigned={() => qc.invalidateQueries({ queryKey: ["pendencies"] })}
-                    onRegistrarExterno={() => setExternoPendency(p)}
+                    onRegistrarExterno={isPartner ? undefined : () => setExternoPendency(p)}
+                    partnerMode={isPartner}
                   />
                 ))}
               </div>
@@ -390,7 +394,7 @@ export default function PendenciasPage() {
         <DeleteDialog pendency={deletePendency} onClose={() => setDeletePendency(null)} clientName={clientMap.get(deletePendency.client_id)?.razao_social} />
       )}
       {detailsPendency && (
-        <DetailsDialog pendency={detailsPendency} onClose={() => setDetailsPendency(null)} clientName={clientMap.get(detailsPendency.client_id)?.razao_social} responsavelName={profileMap.get(detailsPendency.responsavel_id) || "—"} />
+        <DetailsDialog pendency={detailsPendency} onClose={() => setDetailsPendency(null)} clientName={clientMap.get(detailsPendency.client_id)?.razao_social} responsavelName={profileMap.get(detailsPendency.responsavel_id) || "—"} partnerMode={isPartner} />
       )}
     </AppLayout>
   );
@@ -1059,7 +1063,7 @@ function PauseDialog({ pendency, onClose }: { pendency: Pendency; onClose: () =>
   );
 }
 
-function DetailsDialog({ pendency, clientName, responsavelName, onClose }: { pendency: Pendency; clientName?: string; responsavelName: string; onClose: () => void }) {
+function DetailsDialog({ pendency, clientName, responsavelName, onClose, partnerMode = false }: { pendency: Pendency; clientName?: string; responsavelName: string; onClose: () => void; partnerMode?: boolean }) {
   const { data: comms = [] } = usePendencyCommunications(pendency.id);
 
   const { data: items = [] } = useQuery({
@@ -1138,7 +1142,7 @@ function DetailsDialog({ pendency, clientName, responsavelName, onClose }: { pen
             {pendency.resolution_notes && <div><strong>Resolução:</strong> {pendency.resolution_notes}</div>}
           </div>
 
-          <RelatedPlanningSection clientName={clientName} competencia={pendency.competencia} />
+          {!partnerMode && <RelatedPlanningSection clientName={clientName} competencia={pendency.competencia} />}
 
 
 
@@ -1212,6 +1216,9 @@ function DetailsDialog({ pendency, clientName, responsavelName, onClose }: { pen
                             ))}
                           </div>
                         )}
+                        {partnerMode && pendency.status !== "resolvida" && pendency.status !== "cancelada" && (
+                          <PartnerItemActions pendencyId={pendency.id} itemId={it.id} />
+                        )}
                       </li>
                     );
                   })}
@@ -1224,5 +1231,70 @@ function DetailsDialog({ pendency, clientName, responsavelName, onClose }: { pen
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Ações do parceiro externo em um item: responder, comentar e anexar. */
+function PartnerItemActions({ pendencyId, itemId }: { pendencyId: string; itemId: string }) {
+  const { user, profile } = useAuth();
+  const qc = useQueryClient();
+  const [texto, setTexto] = useState("");
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const nome = profile?.display_name || "Parceiro";
+
+  const refresh = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["pendency-item-responses", pendencyId] }),
+      qc.invalidateQueries({ queryKey: ["pendency-item-comments", pendencyId] }),
+      qc.invalidateQueries({ queryKey: ["pendency-items", pendencyId] }),
+    ]);
+  };
+  const markDelivered = () =>
+    supabase.from("pendency_items").update({ status: "entregue", resolved_at: new Date().toISOString() }).eq("id", itemId);
+
+  async function send(kind: "resposta" | "comentario") {
+    if (!user || !texto.trim()) return;
+    setBusy(true);
+    const { error } = kind === "resposta"
+      ? await supabase.from("pendency_item_responses").insert({ item_id: itemId, pendency_id: pendencyId, tipo: "texto", texto: texto.trim(), sender_user_id: user.id, sender_nome: nome })
+      : await supabase.from("pendency_item_comments").insert({ item_id: itemId, pendency_id: pendencyId, texto: texto.trim(), sender_user_id: user.id, sender_nome: nome });
+    if (!error && kind === "resposta") await markDelivered();
+    setBusy(false);
+    if (error) { toast.error("Não foi possível enviar: " + error.message); return; }
+    toast.success(kind === "resposta" ? "Resposta enviada" : "Comentário enviado");
+    setTexto("");
+    refresh();
+  }
+
+  async function upload(file: File) {
+    if (!user) return;
+    setBusy(true);
+    const safe = file.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${pendencyId}/${itemId}/${Date.now()}_${safe}`;
+    const { error: upErr } = await supabase.storage.from("pendency-attachments").upload(path, file);
+    let error = upErr;
+    if (!upErr) {
+      const res = await supabase.from("pendency_item_responses").insert({ item_id: itemId, pendency_id: pendencyId, tipo: "arquivo", arquivo_path: path, arquivo_nome: file.name, arquivo_tamanho: file.size, sender_user_id: user.id, sender_nome: nome });
+      error = res.error as any;
+      if (!error) await markDelivered();
+    }
+    setBusy(false);
+    if (fileRef.current) fileRef.current.value = "";
+    if (error) { toast.error("Não foi possível anexar: " + error.message); return; }
+    toast.success("Arquivo anexado");
+    refresh();
+  }
+
+  return (
+    <div className="mt-2 space-y-1.5 border-t pt-2">
+      <Textarea value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escreva uma resposta ou comentário..." rows={2} className="text-xs" aria-label="Resposta do parceiro" />
+      <div className="flex flex-wrap gap-1.5">
+        <Button size="sm" className="h-7 text-xs" disabled={busy || !texto.trim()} onClick={() => send("resposta")}>Responder</Button>
+        <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !texto.trim()} onClick={() => send("comentario")}>Comentar</Button>
+        <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={() => fileRef.current?.click()}>Anexar arquivo</Button>
+        <input ref={fileRef} type="file" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+      </div>
+    </div>
   );
 }

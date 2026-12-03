@@ -1,0 +1,2 @@
+CREATE POLICY "Coord/admin delete terceirizacao anexos" ON storage.objects FOR DELETE TO authenticated
+USING (bucket_id = 'terceirizacao-anexos' AND ((SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role)) OR (SELECT public.is_coordenacao((SELECT auth.uid())))));

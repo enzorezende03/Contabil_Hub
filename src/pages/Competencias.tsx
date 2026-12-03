@@ -329,7 +329,8 @@ export default function CompetenciasPage() {
   }, []);
 
   useActionPermissions();
-  const canLiberar = canPerformAction("liberar_para_revisao", profile?.role);
+  // Parceiro externo envia os meses do próprio vínculo (o banco limita o período e define o revisor).
+  const canLiberar = getIsPartner() || canPerformAction("liberar_para_revisao", profile?.role);
   const canCreatePendency = canPerformAction("gerenciar_pendencias", profile?.role);
 
   const { data: pendenciesByCell } = useActivePendenciesByCell(year);

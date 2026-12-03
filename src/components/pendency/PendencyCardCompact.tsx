@@ -105,6 +105,8 @@ export interface PendencyCardCompactProps {
   selected?: boolean;
   selectionActive?: boolean;
   onToggleSelected?: () => void;
+  /** Parceiro externo: esconde cobrar, resolver, redistribuir e excluir. */
+  partnerMode?: boolean;
 }
 
 // --- component -------------------------------------------------------------
@@ -126,6 +128,7 @@ export function PendencyCardCompact({
   selected = false,
   selectionActive = false,
   onToggleSelected,
+  partnerMode = false,
 }: PendencyCardCompactProps) {
   const aberta = diasAberta(p.created_at);
   const ultimoCont = diasUltimoContato(p.ultimo_contato_em);
@@ -294,7 +297,12 @@ export function PendencyCardCompact({
         </div>
 
         {/* Right: actions */}
-        {!finalizada && (
+        {!finalizada && partnerMode && (
+          <div className="flex items-center gap-1 shrink-0 w-full sm:w-auto justify-end">
+            <Button size="sm" className="h-7 px-2.5 text-xs" onClick={onDetalhes}>Ver e responder</Button>
+          </div>
+        )}
+        {!finalizada && !partnerMode && (
           <div className="flex items-center gap-1 shrink-0 w-full sm:w-auto justify-end">
             <Button size="sm" className="h-7 px-2.5 text-xs flex-1 sm:flex-none" onClick={onCobrar}>
               {primaryActionLabel}

@@ -29,6 +29,13 @@
       "when": 1796307071559,
       "tag": "0003_terceirizacao_perfil_parceiro",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796307886831,
+      "tag": "0004_terceirizacao_acessos_nibo_ecac",
+      "breakpoints": true
     }
   ]
 }

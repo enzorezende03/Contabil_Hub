@@ -4,3 +4,4 @@
 - Partner scoping uses RESTRICTIVE policies ("Partner scope"/"Partner blocked") plus separate permissive "Partner ..." policies; every new table must get one of them — why: keeps internal rules untouched while capping partners.
 - Partners read companies only through `partner_clients()`, never `clients` directly — why: hides contract/financial columns.
 - `demand_status_entries` and `closing_attachments` carry `client_id`, auto-filled from razão social by trigger; policies filter by `client_id` — why: names are not unique/stable.
+- Outsourcing access labels and the revoke reminder come from `src/lib/outsourcing.ts`; `*_por`/`*_em` access stamps are set by the `stamp_outsourcing_access` trigger, never by the client — why: one naming source and trustworthy audit of who marked.

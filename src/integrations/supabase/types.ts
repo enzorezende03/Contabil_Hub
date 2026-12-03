@@ -200,10 +200,13 @@ export type Database = {
           acesso_contabil_em: string | null
           acesso_documentos: boolean
           acesso_documentos_em: string | null
+          acesso_documentos_por: string | null
           acesso_ecac: boolean
           acesso_ecac_em: string | null
+          acesso_ecac_por: string | null
           acessos_revogados: boolean
           acessos_revogados_em: string | null
+          acessos_revogados_por: string | null
           client_id: string
           competencia_fim: string | null
           competencia_inicio: string
@@ -227,10 +230,13 @@ export type Database = {
           acesso_contabil_em?: string | null
           acesso_documentos?: boolean
           acesso_documentos_em?: string | null
+          acesso_documentos_por?: string | null
           acesso_ecac?: boolean
           acesso_ecac_em?: string | null
+          acesso_ecac_por?: string | null
           acessos_revogados?: boolean
           acessos_revogados_em?: string | null
+          acessos_revogados_por?: string | null
           client_id: string
           competencia_fim?: string | null
           competencia_inicio: string
@@ -253,10 +259,13 @@ export type Database = {
           acesso_contabil_em?: string | null
           acesso_documentos?: boolean
           acesso_documentos_em?: string | null
+          acesso_documentos_por?: string | null
           acesso_ecac?: boolean
           acesso_ecac_em?: string | null
+          acesso_ecac_por?: string | null
           acessos_revogados?: boolean
           acessos_revogados_em?: string | null
+          acessos_revogados_por?: string | null
           client_id?: string
           competencia_fim?: string | null
           competencia_inicio?: string

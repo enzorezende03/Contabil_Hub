@@ -17,6 +17,8 @@ const ROLE_PRIORITY: Record<TeamRole, number> = {
   analista: 0,
   assistente: 1,
   coordenacao: 2,
+  diretoria: 2,
+  lider: 0,
   estagiario: 3,
 };
 

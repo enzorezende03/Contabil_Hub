@@ -3,12 +3,16 @@ import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { setRolePermissions, setCustomRoles } from "@/lib/permissions";
 import { setActionPermissions, setIsAdminFlag } from "@/hooks/use-action-permissions";
+import { setIsPartnerFlag } from "@/lib/outsourcing";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AuthContextType {
   session: Session | null;
   user: User | null;
   profile: { display_name: string; role: string } | null;
   isAdmin: boolean;
+  /** Parceiro externo (Terceirização): own menu, only linked companies. */
+  isPartner: boolean;
   loading: boolean;
   signOut: () => Promise<void>;
 }
@@ -18,6 +22,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   profile: null,
   isAdmin: false,
+  isPartner: false,
   loading: true,
   signOut: async () => {},
 });
@@ -29,6 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<{ display_name: string; role: string } | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isPartner, setIsPartner] = useState(false);
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(null);
         setIsAdmin(false);
         setIsAdminFlag(false);
+        setIsPartner(false);
+        setIsPartnerFlag(false);
       }
     });
 
@@ -79,10 +88,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    const admin = !!data;
+      .eq("user_id", userId);
+    const roles = (data || []).map((r: any) => String(r.role));
+    const partner = roles.includes("parceiro");
+    setIsPartnerFlag(partner);
+    setIsPartner(partner);
+    const admin = !partner && roles.includes("admin");
     setIsAdmin(admin);
     setIsAdminFlag(admin);
   };
@@ -105,10 +116,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     sessionStorage.removeItem("competencias_year_confirmed");
     await supabase.auth.signOut();
+    queryClient.clear();
   };
 
   return (
-    <AuthContext.Provider value={{ session, user, profile, isAdmin, loading, signOut }}>
+    <AuthContext.Provider value={{ session, user, profile, isAdmin, isPartner, loading, signOut }}>
       {children}
     </AuthContext.Provider>
   );

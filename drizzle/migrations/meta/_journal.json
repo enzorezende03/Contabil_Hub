@@ -64,6 +64,13 @@
       "when": 1796310277804,
       "tag": "0008_demonstracoes_view_active_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796311319273,
+      "tag": "0009_terceirizacao_telas",
+      "breakpoints": true
     }
   ]
 }

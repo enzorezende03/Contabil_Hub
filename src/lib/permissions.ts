@@ -38,11 +38,16 @@ export type AppPage =
   | "/controle-gerencial"
   | "/configuracoes"
   | "/usuarios"
-  | "/minhas-empresas";
+  | "/minhas-empresas"
+  | "/terceirizacao"
+  | "/terceirizadas";
+
+/** Pages a Parceiro externo can open (everything else is hidden and blocked). */
+export const PARTNER_PAGES: AppPage[] = ["/terceirizadas", "/competencias", "/revisao", "/pendencias"];
 
 // Default permissions (fallback when DB not loaded yet)
 const DEFAULT_ROLE_PAGES: Record<ProfileRole, AppPage[]> = {
-  coordenacao: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios"],
+  coordenacao: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
   analista: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial"],
   assistente: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/clientes"],
   estagiario: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/clientes"],
@@ -67,7 +72,10 @@ export function getDefaultRolePermissions(): Record<ProfileRole, AppPage[]> {
 
 export function canAccessPage(role: string | undefined, path: AppPage): boolean {
   if (!role) return false;
+  if (role === "parceiro") return PARTNER_PAGES.includes(path);
+  if (path === "/terceirizadas") return false;
   if (path === "/minhas-empresas") return true;
+  if (path === "/terceirizacao" && role === "coordenacao") return true;
   const pages = ROLE_PAGES[role as ProfileRole];
   if (!pages) return false;
   return pages.includes(path);
@@ -89,6 +97,7 @@ export const ALL_PAGES: { path: AppPage; label: string }[] = [
   { path: "/pendencias", label: "Pendências" },
   { path: "/alertas", label: "Alertas" },
   { path: "/clientes", label: "Clientes" },
+  { path: "/terceirizacao", label: "Terceirização" },
   { path: "/controle-gerencial", label: "Controle Gerencial" },
   { path: "/configuracoes", label: "Configurações" },
   { path: "/usuarios", label: "Usuários" },

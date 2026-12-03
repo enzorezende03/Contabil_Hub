@@ -10,7 +10,8 @@ const BodySchema = z.object({
   password: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres'),
   display_name: z.string().trim().min(1, 'Informe o nome'),
   role: z.string().trim().regex(/^[a-z0-9_]{2,40}$/, 'Cargo inválido'),
-  app_role: z.enum(['admin', 'user']).default('user'),
+  app_role: z.enum(['admin', 'user', 'parceiro']).default('user'),
+  partner_id: z.string().uuid().optional(),
 })
 
 Deno.serve(async (req) => {
@@ -54,12 +55,6 @@ Deno.serve(async (req) => {
       console.error('roleCheck error', roleError)
     }
 
-    if (!roleCheck) {
-      return new Response(JSON.stringify({ error: 'Apenas administradores podem criar usuários' }), {
-        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-
     const parsed = BodySchema.safeParse(await req.json())
     if (!parsed.success) {
       console.error('validation error', JSON.stringify(parsed.error.flatten().fieldErrors))
@@ -68,7 +63,38 @@ Deno.serve(async (req) => {
       })
     }
 
-    const { email, password, display_name, role, app_role } = parsed.data
+    const { email, password, display_name, app_role, partner_id } = parsed.data
+    let { role } = parsed.data
+    const isPartnerUser = app_role === 'parceiro'
+
+    // Coordenação may create Parceiro externo users; everything else is admin-only.
+    let allowed = !!roleCheck
+    if (!allowed && isPartnerUser) {
+      const { data: callerProfile } = await adminClient
+        .from('profiles').select('role, archived_at').eq('user_id', callingUser.id).maybeSingle()
+      const { data: callerPartner } = await adminClient
+        .from('user_roles').select('role').eq('user_id', callingUser.id).eq('role', 'parceiro').maybeSingle()
+      allowed = callerProfile?.role === 'coordenacao' && !callerProfile?.archived_at && !callerPartner
+    }
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: 'Apenas administradores podem criar usuários' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    if (isPartnerUser) {
+      if (!partner_id) {
+        return new Response(JSON.stringify({ error: 'Informe o parceiro' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+      const { data: partner } = await adminClient.from('outsourcing_partners').select('id').eq('id', partner_id).maybeSingle()
+      if (!partner) {
+        return new Response(JSON.stringify({ error: 'Parceiro não encontrado' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+      role = 'parceiro'
+    }
 
     const { data: newUser, error: createError } = await adminClient.auth.admin.createUser({
       email,
@@ -99,6 +125,13 @@ Deno.serve(async (req) => {
 
     if (roleInsertError) {
       console.error('user_roles insert error', roleInsertError)
+    }
+
+    if (isPartnerUser) {
+      const { error: puError } = await adminClient
+        .from('partner_users')
+        .insert({ user_id: newUser.user.id, partner_id })
+      if (puError) console.error('partner_users insert error', puError)
     }
 
     return new Response(JSON.stringify({ success: true, user_id: newUser.user.id }), {

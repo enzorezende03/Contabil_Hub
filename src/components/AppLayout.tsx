@@ -1,7 +1,7 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { canAccessPage, type AppPage } from "@/lib/permissions";
+import { canAccessPage, PARTNER_PAGES, type AppPage } from "@/lib/permissions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePlanningAlerts } from "@/hooks/use-planning-alerts";
@@ -27,6 +27,7 @@ import {
   Menu,
   Clock3,
   Briefcase,
+  Handshake,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -38,13 +39,23 @@ const NAV_ITEMS = [
   { label: "Fechamento Contábil", path: "/competencias" as AppPage, icon: Calendar, group: "OPERAÇÃO" },
   { label: "Revisão", path: "/revisao" as AppPage, icon: ShieldCheck, group: "OPERAÇÃO" },
   { label: "Pendências", path: "/pendencias" as AppPage, icon: AlertOctagon, group: "OPERAÇÃO" },
+  { label: "Terceirização", path: "/terceirizacao" as AppPage, icon: Handshake, group: "OPERAÇÃO" },
   { label: "Controle Gerencial", path: "/controle-gerencial" as AppPage, icon: Gauge, group: "GESTÃO" },
   { label: "Clientes", path: "/clientes" as AppPage, icon: Building2, group: "GESTÃO" },
   { label: "Configurações", path: "/configuracoes" as AppPage, icon: Settings, group: "ADMINISTRAÇÃO" },
   { label: "Usuários", path: "/usuarios" as AppPage, icon: UserCog, group: "ADMINISTRAÇÃO" },
 ];
 
+const PARTNER_NAV_ITEMS = [
+  { label: "Minhas empresas terceirizadas", path: "/terceirizadas" as AppPage, icon: Handshake, group: "OPERAÇÃO" },
+  { label: "Fechamento Contábil", path: "/competencias" as AppPage, icon: Calendar, group: "OPERAÇÃO" },
+  { label: "Revisão", path: "/revisao" as AppPage, icon: ShieldCheck, group: "OPERAÇÃO" },
+  { label: "Pendências", path: "/pendencias" as AppPage, icon: AlertOctagon, group: "OPERAÇÃO" },
+];
+
 const PAGE_TITLES: Record<string, string> = {
+  "/terceirizacao": "Terceirização",
+  "/terceirizadas": "Minhas empresas terceirizadas",
   "/minhas-empresas": "Minhas empresas",
   "/demandas": "Solicitação de Clientes",
   "/planejamento": "Planejamento",
@@ -63,7 +74,7 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children }: AppLayoutProps) {
   const location = useLocation();
-  const { profile, signOut, user, isAdmin } = useAuth();
+  const { profile, signOut, user, isAdmin, isPartner } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const initials = profile?.display_name?.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() || "??";
@@ -106,7 +117,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   const { data: reviewBadge = { mine: 0, total: 0, stale: false } } = useQuery({
     queryKey: ["review-badge", user?.id, canSupervise],
-    enabled: !!user,
+    enabled: !!user && !isPartner,
     refetchInterval: 60_000,
     queryFn: async () => {
       if (!user) return { mine: 0, total: 0, stale: false };
@@ -180,7 +191,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
     return () => { supabase.removeChannel(ch); };
   }, [queryClient]);
 
-  const navItems = NAV_ITEMS.filter((item) => isAdmin || canAccessPage(userRole, item.path));
+  const navItems = isPartner
+    ? PARTNER_NAV_ITEMS.filter((item) => PARTNER_PAGES.includes(item.path))
+    : NAV_ITEMS.filter((item) => isAdmin || canAccessPage(userRole, item.path));
   const pageTitle = Object.entries(PAGE_TITLES).find(([path]) => location.pathname.startsWith(path))?.[1] || "Contábil Hub";
   const navGroups = ["OPERAÇÃO", "GESTÃO", "ADMINISTRAÇÃO"];
 
@@ -299,7 +312,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               </div>
               <div className="text-xs flex-1">
                 <div className="font-medium text-sidebar-accent-foreground">{profile?.display_name || "—"}</div>
-                <div className="text-sidebar-foreground/60 capitalize">{profile?.role || "—"}</div>
+                <div className="text-sidebar-foreground/60 capitalize">{isPartner ? "Parceiro externo" : profile?.role || "—"}</div>
               </div>
               <button onClick={signOut} className="text-sidebar-foreground/60 hover:text-sidebar-accent-foreground transition-colors" title="Sair">
                 <LogOut className="w-4 h-4" />

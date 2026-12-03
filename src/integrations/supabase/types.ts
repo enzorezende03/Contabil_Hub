@@ -361,6 +361,7 @@ export type Database = {
       }
       client_outsourcing_events: {
         Row: {
+          anexos: NonNullable<Json>
           autor: string
           created_at: string
           id: string
@@ -371,6 +372,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          anexos?: NonNullable<Json>
           autor?: string
           created_at?: string
           id?: string
@@ -380,6 +382,7 @@ export type Database = {
           tipo?: string
         }
         Update: {
+          anexos?: NonNullable<Json>
           autor?: string
           created_at?: string
           id?: string
@@ -1871,6 +1874,13 @@ export type Database = {
       is_coordenacao: { Args: { _user_id: string }; Returns: boolean }
       is_partner: { Args: { _user_id?: string }; Returns: boolean }
       is_team_member: { Args: { _user_id: string }; Returns: boolean }
+      outsourcing_people: {
+        Args: { _outsourcing_id: string }
+        Returns: {
+          display_name: string
+          user_id: string
+        }[]
+      }
       partner_can_access: {
         Args: { _client_id: string; _competencia: string }
         Returns: boolean
@@ -1907,6 +1917,10 @@ export type Database = {
       }
       recompute_demand_status: {
         Args: { p_demand_id: string }
+        Returns: undefined
+      }
+      resolve_client_link_warning: {
+        Args: { _client_id: string; _warning_id: string }
         Returns: undefined
       }
       try_date: { Args: { _t: string }; Returns: string }

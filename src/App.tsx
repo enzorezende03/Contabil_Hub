@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import { canAccessPage, type AppPage } from "@/lib/permissions";
+import { canAccessPage, PARTNER_PAGES, type AppPage } from "@/lib/permissions";
 import Index from "./pages/Index.tsx";
 import Demands from "./pages/Demands.tsx";
 import Team from "./pages/Team.tsx";
@@ -26,10 +26,17 @@ import BriefingReview from "./pages/BriefingReview.tsx";
 import BriefingHistory from "./pages/BriefingHistory.tsx";
 import MetasPage from "./pages/MetasPage.tsx";
 import MinhasEmpresas from "./pages/MinhasEmpresas.tsx";
+import Terceirizacao from "./pages/Terceirizacao.tsx";
+import MinhasTerceirizadas from "./pages/MinhasTerceirizadas.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PendencyPortal from "./pages/PendencyPortal.tsx";
 
 const queryClient = new QueryClient();
+
+function HomeRedirect() {
+  const { isPartner } = useAuth();
+  return <Navigate to={isPartner ? "/terceirizadas" : "/competencias"} replace />;
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth();
@@ -39,10 +46,15 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function RoleRoute({ children, page }: { children: React.ReactNode; page: AppPage }) {
-  const { session, profile, isAdmin, loading } = useAuth();
+  const { session, profile, isAdmin, isPartner, loading } = useAuth();
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Carregando...</div>;
   if (!session) return <Navigate to="/login" replace />;
   if (!profile) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Carregando...</div>;
+  if (isPartner) {
+    if (!PARTNER_PAGES.includes(page)) return <Navigate to="/terceirizadas" replace />;
+    return <>{children}</>;
+  }
+  if (page === "/terceirizadas") return <Navigate to="/" replace />;
   if (!isAdmin && !canAccessPage(profile?.role, page)) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
@@ -53,7 +65,7 @@ const AppRoutes = () => (
     <Route path="/login" element={<Login />} />
     
     <Route path="/p/:token" element={<PendencyPortal />} />
-    <Route path="/" element={<ProtectedRoute><Navigate to="/competencias" replace /></ProtectedRoute>} />
+    <Route path="/" element={<ProtectedRoute><HomeRedirect /></ProtectedRoute>} />
     <Route path="/demandas" element={<RoleRoute page="/demandas"><Demands /></RoleRoute>} />
     <Route path="/planejamento" element={<RoleRoute page="/planejamento"><Planejamento /></RoleRoute>} />
     <Route path="/equipe" element={<RoleRoute page="/equipe"><Team /></RoleRoute>} />
@@ -70,6 +82,8 @@ const AppRoutes = () => (
     <Route path="/controle-gerencial/briefing/:isoWeek" element={<RoleRoute page="/controle-gerencial"><BriefingReview /></RoleRoute>} />
     <Route path="/controle-gerencial/briefings" element={<RoleRoute page="/controle-gerencial"><BriefingHistory /></RoleRoute>} />
     <Route path="/minhas-empresas" element={<RoleRoute page="/minhas-empresas"><MinhasEmpresas /></RoleRoute>} />
+    <Route path="/terceirizacao" element={<RoleRoute page="/terceirizacao"><Terceirizacao /></RoleRoute>} />
+    <Route path="/terceirizadas" element={<RoleRoute page="/terceirizadas"><MinhasTerceirizadas /></RoleRoute>} />
     <Route path="*" element={<NotFound />} />
   </Routes>
 );

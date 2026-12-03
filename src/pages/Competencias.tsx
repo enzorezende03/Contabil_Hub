@@ -1,3 +1,4 @@
+import { getIsPartner, fetchPartnerClientRows } from "@/lib/outsourcing";
 import { useState, useMemo, useCallback, useEffect, useRef, Fragment } from "react";
 import { usePersistedFilter } from "@/hooks/use-persisted-filter";
 import { MultiSelectFilter } from "@/components/MultiSelectFilter";
@@ -410,6 +411,7 @@ export default function CompetenciasPage() {
   const { data: dbClients = [] } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => {
+      if (getIsPartner()) return (await fetchPartnerClientRows()) as any;
       const { data, error } = await supabase.from("clients").select("*").order("razao_social");
       if (error) throw error;
       return data;

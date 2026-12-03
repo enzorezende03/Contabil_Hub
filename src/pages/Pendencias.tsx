@@ -1,3 +1,4 @@
+import { getIsPartner, fetchPartnerClientRows } from "@/lib/outsourcing";
 import { useMemo, useState } from "react";
 import AppLayout from "@/components/AppLayout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -62,6 +63,7 @@ export default function PendenciasPage() {
   const { data: clients = [] } = useQuery({
     queryKey: ["clients-min"],
     queryFn: async () => {
+      if (getIsPartner()) return (await fetchPartnerClientRows()) as ClientRow[];
       const { data, error } = await supabase.from("clients").select("id, razao_social, cnpj, unidade").order("razao_social");
       if (error) throw error;
       return (data || []) as ClientRow[];

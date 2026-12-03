@@ -1,3 +1,4 @@
+import { getIsPartner, fetchPartnerClientRows } from "@/lib/outsourcing";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -98,7 +99,9 @@ export function useActivePendenciesByPlanning() {
           .from("pendencies")
           .select("id, client_id, competencia, demand_type, tipo, status, prazo_resposta, descricao")
           .not("status", "in", "(resolvida,cancelada)"),
-        supabase.from("clients").select("id, razao_social"),
+        getIsPartner()
+          ? fetchPartnerClientRows().then((data) => ({ data, error: null }))
+          : supabase.from("clients").select("id, razao_social"),
       ]);
       if (pendRes.error) throw pendRes.error;
       if (clientsRes.error) throw clientsRes.error;

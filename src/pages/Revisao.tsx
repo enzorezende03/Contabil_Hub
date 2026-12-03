@@ -1,3 +1,4 @@
+import { getIsPartner, fetchPartnerClientRows } from "@/lib/outsourcing";
 import { useState, useMemo, useEffect } from "react";
 import AppLayout from "@/components/AppLayout";
 import { supabase } from "@/integrations/supabase/client";
@@ -108,6 +109,7 @@ export default function RevisaoPage() {
   const { data: clients = [] } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => {
+      if (getIsPartner()) return (await fetchPartnerClientRows()) as any;
       const { data, error } = await supabase.from("clients").select("id, razao_social, tributacao, unidade");
       if (error) throw error;
       return data as Client[];

@@ -23,6 +23,7 @@ export function useTeamMembers(options: UseTeamMembersOptions = {}) {
         .from("profiles")
         .select("user_id, display_name, role, archived_at")
         .is("archived_at", null)
+        .neq("role", "parceiro")
         .order("display_name", { ascending: true });
       if (error) throw error;
       return (data || []).map((p: any) => ({

@@ -38,12 +38,16 @@ export function closureProgress(c: ClosureClient, rows: ClosureStatusRow[]) {
     if (deliveredOutside(mo, c.encerramento_pendente_desde) || mine.some((r) => r.month === mo.month && r.year === mo.year && r.demand_type === t && r.status === "completed")) done++;
   }));
   const pct = months.length ? Math.round((done / (months.length * 3)) * 100) : 0;
-  const strip = months.slice(-12).map((mo) => {
+  const all = months.map((mo) => {
     const st: Record<string, any> = {};
     mine.forEach((r) => { if (r.month === mo.month && r.year === mo.year) st[r.demand_type] = r.status; });
-    return { label: `${mo.month}/${mo.year.slice(2)}`, statuses: st, outside: deliveredOutside(mo, c.encerramento_pendente_desde) };
+    return { year: mo.year, label: `${mo.month}/${mo.year.slice(2)}`, statuses: st, outside: deliveredOutside(mo, c.encerramento_pendente_desde) };
   });
-  return { months, pending, pct, strip };
+  const strip = all.slice(-12);
+  const years = Array.from(new Set(all.map((s) => s.year))).reverse().map((y) => ({
+    year: y, cells: all.filter((s) => s.year === y), pending: pending.filter((p) => p.year === y).length,
+  }));
+  return { months, pending, pct, strip, years };
 }
 
 export function ClosureDrawer({ client, rows, canManage, onClose }: { client: ClosureClient | null; rows: ClosureStatusRow[]; canManage: boolean; onClose: () => void }) {
@@ -179,7 +183,7 @@ export function ClosureDrawer({ client, rows, canManage, onClose }: { client: Cl
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Fechamento até o último mês · {pr.pct}%</h3>
             <Button size="sm" variant="outline" onClick={() => navigate(`/competencias?encerramento=${encodeURIComponent(client.razao_social)}&ano=${lastYear}`)}>
-              <ExternalLink className="h-4 w-4" />Lançar etapas
+              <ExternalLink className="h-4 w-4" />Lançar {lastYear}
             </Button>
           </div>
           {pr.pending.length === 0
@@ -195,15 +199,27 @@ export function ClosureDrawer({ client, rows, canManage, onClose }: { client: Cl
             {canManage && isOpen && pendDesde !== null && <Button size="sm" onClick={savePendDesde} disabled={busy}>Salvar</Button>}
           </div>
           <p className="text-xs text-muted-foreground">Meses anteriores aparecem como "Entregue fora do sistema" e não contam como pendentes.</p>
-          <div className="flex flex-wrap gap-0.5 pt-1">
-            {pr.strip.map((s) => (
-              <div key={s.label} title={s.outside ? `${s.label} · Entregue fora do sistema` : s.label} className="flex flex-col items-center">
-                {s.outside ? <div className="w-9 h-[22px] rounded-sm bg-muted-foreground/30 flex items-center justify-center text-[11px] text-muted-foreground">✓</div> : <CellTriBar statuses={s.statuses} />}
-                <span className="text-[9px] text-muted-foreground">{s.label}</span>
+          <div className="space-y-2 pt-1">
+            {pr.years.map((g) => (
+              <div key={g.year} className="rounded-md border p-2">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-semibold">{g.year} · {g.pending ? `${g.pending} ${g.pending === 1 ? "mês pendente" : "meses pendentes"}` : "concluído"}</span>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => navigate(`/competencias?encerramento=${encodeURIComponent(client.razao_social)}&ano=${g.year}`)}>
+                    <ExternalLink className="h-3 w-3" />Lançar {g.year}
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-0.5">
+                  {g.cells.map((s) => (
+                    <div key={s.label} title={s.outside ? `${s.label} · Entregue fora do sistema` : s.label} className="flex flex-col items-center">
+                      {s.outside ? <div className="w-9 h-[22px] rounded-sm bg-muted-foreground/30 flex items-center justify-center text-[11px] text-muted-foreground">✓</div> : <CellTriBar statuses={s.statuses} />}
+                      <span className="text-[9px] text-muted-foreground">{s.label}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
-          {pr.strip.some((s) => s.outside) && <p className="text-xs text-muted-foreground">✓ cinza = Entregue fora do sistema</p>}
+          {pr.years.some((g) => g.cells.some((s) => s.outside)) && <p className="text-xs text-muted-foreground">✓ cinza = Entregue fora do sistema</p>}
         </section>
 
         <section className="mt-5 space-y-2">

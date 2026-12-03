@@ -47,10 +47,16 @@ export default function Encerramentos() {
     queryKey: ["closure-status", ids.join(",")],
     enabled: ids.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("demand_status_entries").select("client_id, month, year, demand_type, status")
-        .in("client_id", ids).in("demand_type", ["lancamentos", "conciliacao_bancaria", "conciliacao_contabil"]);
-      if (error) throw error;
-      return (data || []) as ClosureStatusRow[];
+      const out: ClosureStatusRow[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("demand_status_entries").select("client_id, month, year, demand_type, status")
+          .in("client_id", ids).in("demand_type", ["lancamentos", "conciliacao_bancaria", "conciliacao_contabil"])
+          .order("id").range(from, from + 999);
+        if (error) throw error;
+        out.push(...((data || []) as ClosureStatusRow[]));
+        if (!data || data.length < 1000) break;
+      }
+      return out;
     },
   });
 

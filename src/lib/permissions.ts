@@ -75,7 +75,6 @@ export function canAccessPage(role: string | undefined, path: AppPage): boolean 
   if (role === "parceiro") return PARTNER_PAGES.includes(path);
   if (path === "/terceirizadas") return false;
   if (path === "/minhas-empresas") return true;
-  if (path === "/terceirizacao" && role === "coordenacao") return true;
   const pages = ROLE_PAGES[role as ProfileRole];
   if (!pages) return false;
   return pages.includes(path);

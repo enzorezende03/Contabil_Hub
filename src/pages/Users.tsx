@@ -66,8 +66,19 @@ export default function UsersPage() {
     };
     if (editPassword) body.new_password = editPassword;
     const { data, error } = await supabase.functions.invoke("update-user", { body });
-    if (error || data?.error) {
-      toast.error(data?.error || error?.message || "Erro ao atualizar");
+    let errMsg: string | null = null;
+    if (error) {
+      try {
+        const b = await (error as any).context?.json?.();
+        const e2 = b?.error;
+        errMsg = typeof e2 === "string" ? e2 : e2 ? (e2.new_password ? "A senha precisa ter pelo menos 6 caracteres." : JSON.stringify(e2)) : null;
+      } catch { /* ignore */ }
+      errMsg = errMsg || error.message;
+    } else if (data?.error) {
+      errMsg = typeof data.error === "string" ? data.error : JSON.stringify(data.error);
+    }
+    if (errMsg) {
+      toast.error(errMsg || "Erro ao atualizar");
     } else {
       toast.success("Usuário atualizado!");
       setEditing(null);
@@ -242,6 +253,7 @@ export default function UsersPage() {
                 <div>
                   <label className="text-xs font-medium text-muted-foreground">Cargo</label>
                   <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className={selectClass}>
+                    {editRole === "parceiro" && <option value="parceiro">Parceiro externo</option>}
                     {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                   </select>
                 </div>

@@ -41,17 +41,21 @@ Deno.serve(async (req) => {
 
     const { user_id, display_name, role, app_role, new_password, archived } = parsed.data
 
+    if (new_password) {
+      const { error } = await adminClient.auth.admin.updateUserById(user_id, { password: new_password })
+      if (error) {
+        const weak = /weak|easy to guess|pwned/i.test(error.message)
+        const msg = weak ? 'Senha fraca ou muito conhecida. Use uma senha mais forte (misture letras, números e símbolos).' : error.message
+        return new Response(JSON.stringify({ error: msg }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      }
+    }
+
     if (display_name || role || typeof archived === 'boolean') {
       const update: Record<string, unknown> = {}
       if (display_name) update.display_name = display_name
       if (role) update.role = role
       if (typeof archived === 'boolean') update.archived_at = archived ? new Date().toISOString() : null
       const { error } = await adminClient.from('profiles').update(update).eq('user_id', user_id)
-      if (error) return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-    }
-
-    if (new_password) {
-      const { error } = await adminClient.auth.admin.updateUserById(user_id, { password: new_password })
       if (error) return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 

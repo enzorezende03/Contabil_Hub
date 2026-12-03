@@ -1,0 +1,26 @@
+import { describe, it, expect } from "vitest";
+import { checklistComplete, monthsPending, responsibilityMonths, lastDayOfMonth } from "@/lib/closure";
+
+describe("encerramento", () => {
+  it("meses vão do início até o último mês de responsabilidade", () => {
+    const m = responsibilityMonths("11/2025", "2026-02-28");
+    expect(m.map((x) => `${x.month}/${x.year}`)).toEqual(["11/2025", "12/2025", "01/2026", "02/2026"]);
+  });
+  it("mês só conta como concluído com a conciliação contábil concluída", () => {
+    const months = [{ month: "01", year: "2026" }, { month: "02", year: "2026" }];
+    const rows = [
+      { month: "01", year: "2026", demand_type: "conciliacao_contabil", status: "completed" },
+      { month: "02", year: "2026", demand_type: "conciliacao_bancaria", status: "completed" },
+    ];
+    expect(monthsPending(months, rows)).toEqual([{ month: "02", year: "2026" }]);
+  });
+  it("checklist exige DEFIS só no Simples e aceita 'não se aplica'", () => {
+    const keys = ["fechamento_mensal", "balanco_encerramento", "ecd", "ecf", "entrega_arquivos", "termo_transferencia", "comunicacao_cliente"];
+    const items = keys.map((k) => ({ item_key: k, status: k === "ecd" ? "nao_aplica" : "feito" }));
+    expect(checklistComplete("lucro_presumido", items)).toBe(true);
+    expect(checklistComplete("simples_nacional", items)).toBe(false);
+  });
+  it("último mês grava o último dia do mês", () => {
+    expect(lastDayOfMonth("2026-02")).toBe("2026-02-28");
+  });
+});

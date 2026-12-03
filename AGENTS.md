@@ -13,3 +13,9 @@
 - Link-warning fixes go through RPC `resolve_client_link_warning` (coord/admin only) — why: updates the record and the warning atomically.
 - Partner review submissions get their reviewer from trigger `set_partner_submission_reviewer` (previous reviewer of that empresa/competência, else the vínculo's `responsavel_2m`); the partner UI shows no reviewer picker — why: partners must not choose reviewers and coordination reassignments stay valid.
 - On Pendências, `isPartner` shows only view/answer/comment/attach (`PartnerItemActions`, card `partnerMode`); create, redistribute, cobrar, resolver, cancel/excluir stay hidden — why: partners only respond.
+
+## Encerramentos (distrato/baixa)
+- `clients.situacao_contratual` (ativo/em_encerramento/encerrado) drives visibility: Fechamento shows only `ativo` (or one client via `?encerramento=<razão>`), Minhas empresas/Planejamento/new-task pickers hide `encerrado` — why: closing clients keep their records but leave operational screens.
+- "Último mês de responsabilidade" is stored in the existing `data_fim_contrato` (last day of month) and the motivo in `motivo_distrato`; no duplicate fields — why: existing month blocking keeps working.
+- Situação changes only by coord/admin (trigger `guard_client_situacao`), concluding requires `closure_checklist_complete`, reopening only via RPC `reopen_client_closure` with justificativa; changes are logged to `client_closure_events` — why: auditable, server-enforced rules.
+- Closure checklist keys/labels live in `src/lib/closure.ts` and must match `closure_checklist_complete` — why: one list for UI and DB.

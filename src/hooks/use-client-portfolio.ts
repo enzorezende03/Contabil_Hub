@@ -15,9 +15,10 @@ export function useClientPortfolio() {
   const q = useQuery({
     queryKey: ["client-portfolio"],
     queryFn: async (): Promise<PortfolioClient[]> => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("clients")
         .select("id, razao_social, tributacao, unidade, data_fim_contrato, carteira_responsavel_id" as any)
+        .neq("situacao_contratual", "encerrado")
         .order("razao_social");
       if (error) throw error;
       return (data as any) || [];

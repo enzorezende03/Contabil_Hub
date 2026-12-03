@@ -1,5 +1,6 @@
 import { getIsPartner, fetchPartnerClientRows } from "@/lib/outsourcing";
 import { useState, useMemo, useCallback, useEffect, useRef, Fragment } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { usePersistedFilter } from "@/hooks/use-persisted-filter";
 import { MultiSelectFilter } from "@/components/MultiSelectFilter";
 import AppLayout from "@/components/AppLayout";
@@ -281,7 +282,15 @@ export default function CompetenciasPage() {
   const { user, profile } = useAuth();
   const currentYear = new Date().getFullYear().toString();
   const [year, setYear] = usePersistedFilter("competencias", "year", currentYear);
-  const [yearConfirmed, setYearConfirmed] = useState(() => sessionStorage.getItem("competencias_year_confirmed") === "true");
+  const [closureParams] = useSearchParams();
+  const closureTarget = closureParams.get("encerramento");
+  const [yearConfirmedState, setYearConfirmed] = useState(() => sessionStorage.getItem("competencias_year_confirmed") === "true");
+  const yearConfirmed = yearConfirmedState || !!closureTarget;
+  useEffect(() => {
+    const ano = closureParams.get("ano");
+    if (closureTarget && ano && ano !== year) setYear(ano);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closureTarget]);
   const [searchClient, setSearchClient] = useState("");
   const [selectedTributacaoRaw, setSelectedTributacao] = usePersistedFilter<string[]>("competencias", "tributacao_multi", []);
   const [selectedUnidadeRaw, setSelectedUnidade] = usePersistedFilter<string[]>("competencias", "unidade_multi", []);
@@ -690,6 +699,8 @@ export default function CompetenciasPage() {
   const clientsMap = useMemo(() => {
     const map: Record<string, { tributacao: string; competencia_inicio: string; unidade: string; perfil: string; obrigatoriedade_ecd: boolean; data_fim_contrato: string | null; apelido: string | null; cadencia_fechamento: string }> = {};
     dbClients.forEach((c: any) => {
+      const sit = c.situacao_contratual || "ativo";
+      if (closureTarget ? c.razao_social !== closureTarget : sit !== "ativo") return;
       map[c.razao_social] = {
         tributacao: c.tributacao,
         competencia_inicio: c.competencia_inicio,
@@ -702,7 +713,11 @@ export default function CompetenciasPage() {
       };
     });
     return map;
-  }, [dbClients]);
+  }, [dbClients, closureTarget]);
+  const closingCount = useMemo(() => dbClients.filter((c: any) => c.situacao_contratual === "em_encerramento").length, [dbClients]);
+  useEffect(() => {
+    if (closureTarget && clientsMap[closureTarget]) setPanelClient(closureTarget);
+  }, [closureTarget, clientsMap]);
 
   // Converte razão social para sentence case (preserva acentos, hífens e espaços).
   const toSentenceCase = useCallback((razao: string): string => {
@@ -1083,6 +1098,11 @@ export default function CompetenciasPage() {
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Fechamento contábil {year}</h1>
               <p className="text-sm text-muted-foreground mt-1">Evolução por empresa e mês</p>
+              {closureTarget ? (
+                <p className="text-xs mt-1 text-amber-700">Encerramento: {closureTarget} · <Link to="/encerramentos" className="underline">voltar para Encerramentos</Link></p>
+              ) : closingCount > 0 && !getIsPartner() ? (
+                <p className="text-xs mt-1 text-muted-foreground">{closingCount} {closingCount === 1 ? "empresa" : "empresas"} em encerramento → <Link to="/encerramentos" className="underline text-primary">ver Encerramentos</Link></p>
+              ) : null}
             </div>
             <button
               onClick={exportToExcel}

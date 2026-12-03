@@ -140,6 +140,84 @@ export type Database = {
         }
         Relationships: []
       }
+      client_closure_events: {
+        Row: {
+          anexos: NonNullable<Json>
+          autor: string
+          client_id: string
+          created_at: string
+          id: string
+          texto: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          anexos?: NonNullable<Json>
+          autor?: string
+          client_id: string
+          created_at?: string
+          id?: string
+          texto: string
+          tipo?: string
+        }
+        Update: {
+          anexos?: NonNullable<Json>
+          autor?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          texto?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_closure_events_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_closure_items: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          item_key: string
+          marcado_em: string | null
+          marcado_por: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          item_key: string
+          marcado_em?: string | null
+          marcado_por?: string | null
+          status?: string | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          item_key?: string
+          marcado_em?: string | null
+          marcado_por?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_closure_items_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_contacts: {
         Row: {
           client_id: string
@@ -422,13 +500,20 @@ export type Database = {
           competencia_inicio: string
           created_at: string
           created_by: string
+          data_distrato: string | null
           data_fim_contrato: string | null
+          encerrado_em: string | null
+          encerrado_por: string | null
+          encerramento_observacoes: string | null
+          encerramento_prazo_entrega: string | null
+          encerramento_responsavel_id: string | null
           gclick_cliente_id: string | null
           id: string
           motivo_distrato: string | null
           obrigatoriedade_ecd: boolean
           perfil: string
           razao_social: string
+          situacao_contratual: string
           tributacao: string
           unidade: string
           updated_at: string
@@ -442,13 +527,20 @@ export type Database = {
           competencia_inicio: string
           created_at?: string
           created_by: string
+          data_distrato?: string | null
           data_fim_contrato?: string | null
+          encerrado_em?: string | null
+          encerrado_por?: string | null
+          encerramento_observacoes?: string | null
+          encerramento_prazo_entrega?: string | null
+          encerramento_responsavel_id?: string | null
           gclick_cliente_id?: string | null
           id?: string
           motivo_distrato?: string | null
           obrigatoriedade_ecd?: boolean
           perfil?: string
           razao_social: string
+          situacao_contratual?: string
           tributacao?: string
           unidade?: string
           updated_at?: string
@@ -461,13 +553,20 @@ export type Database = {
           competencia_inicio?: string
           created_at?: string
           created_by?: string
+          data_distrato?: string | null
           data_fim_contrato?: string | null
+          encerrado_em?: string | null
+          encerrado_por?: string | null
+          encerramento_observacoes?: string | null
+          encerramento_prazo_entrega?: string | null
+          encerramento_responsavel_id?: string | null
           gclick_cliente_id?: string | null
           id?: string
           motivo_distrato?: string | null
           obrigatoriedade_ecd?: boolean
           perfil?: string
           razao_social?: string
+          situacao_contratual?: string
           tributacao?: string
           unidade?: string
           updated_at?: string
@@ -1849,6 +1948,10 @@ export type Database = {
         Returns: boolean
       }
       client_id_by_name: { Args: { _name: string }; Returns: string }
+      closure_checklist_complete: {
+        Args: { _client_id: string }
+        Returns: boolean
+      }
       comp_from_text: {
         Args: { _month: string; _year: string }
         Returns: string
@@ -1929,6 +2032,10 @@ export type Database = {
       }
       recompute_demand_status: {
         Args: { p_demand_id: string }
+        Returns: undefined
+      }
+      reopen_client_closure: {
+        Args: { _client_id: string; _justificativa: string }
         Returns: undefined
       }
       resolve_client_link_warning: {

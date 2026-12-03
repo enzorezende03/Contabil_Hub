@@ -25,6 +25,7 @@ import { useTeamMembers } from "@/hooks/use-team-members";
 import { ClientContactsManager } from "@/components/ClientContactsManager";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
+import { CLOSURE_MOTIVOS, SITUACAO_CONTRATUAL_LABELS, lastDayOfMonth } from "@/lib/closure";
 
 function formatDateBR(iso: string | null | undefined) {
   if (!iso) return "";
@@ -91,6 +92,12 @@ interface ClientForm {
   data_fim_contrato: string;
   motivo_distrato: string;
   carteira_responsavel_id: string;
+  situacao_contratual: string;
+  data_distrato: string;
+  ultimo_mes: string;
+  encerramento_prazo_entrega: string;
+  encerramento_responsavel_id: string;
+  encerramento_observacoes: string;
 }
 
 const emptyForm: ClientForm = {
@@ -104,6 +111,12 @@ const emptyForm: ClientForm = {
   data_fim_contrato: "",
   motivo_distrato: "",
   carteira_responsavel_id: "",
+  situacao_contratual: "ativo",
+  data_distrato: "",
+  ultimo_mes: "",
+  encerramento_prazo_entrega: "",
+  encerramento_responsavel_id: "",
+  encerramento_observacoes: "",
 };
 
 function formatCnpj(value: string) {
@@ -240,10 +253,21 @@ export default function Clients() {
         created_by: session!.user.id,
       };
       if (canManageCarteira) record.carteira_responsavel_id = payload.carteira_responsavel_id || null;
-      if (canEditFimContrato) {
-        record.data_fim_contrato = payload.data_fim_contrato || null;
-        record.motivo_distrato = payload.motivo_distrato.trim() || null;
+      const closing = payload.situacao_contratual !== "ativo";
+      if (closing) {
+        if (!payload.motivo_distrato) throw new Error("Informe o motivo do encerramento");
+        if (!payload.data_distrato) throw new Error("Informe a data do distrato/baixa");
+        if (!payload.ultimo_mes) throw new Error("Informe o último mês de responsabilidade");
       }
+      if (canEditFimContrato || canManageCarteira) {
+        record.data_fim_contrato = closing ? lastDayOfMonth(payload.ultimo_mes) : (payload.data_fim_contrato || null);
+        record.motivo_distrato = payload.motivo_distrato.trim() || null;
+        record.data_distrato = payload.data_distrato || null;
+        record.encerramento_prazo_entrega = payload.encerramento_prazo_entrega || null;
+        record.encerramento_responsavel_id = payload.encerramento_responsavel_id || null;
+        record.encerramento_observacoes = payload.encerramento_observacoes.trim() || null;
+      }
+      if (canManageCarteira && payload.situacao_contratual !== "encerrado") record.situacao_contratual = payload.situacao_contratual;
 
       if (payload.id) {
         const { error } = await supabase
@@ -305,8 +329,14 @@ export default function Clients() {
       data_fim_contrato: client.data_fim_contrato || "",
       motivo_distrato: client.motivo_distrato || "",
       carteira_responsavel_id: client.carteira_responsavel_id || "",
+      situacao_contratual: client.situacao_contratual || "ativo",
+      data_distrato: client.data_distrato || "",
+      ultimo_mes: client.data_fim_contrato ? client.data_fim_contrato.slice(0, 7) : "",
+      encerramento_prazo_entrega: client.encerramento_prazo_entrega || "",
+      encerramento_responsavel_id: client.encerramento_responsavel_id || "",
+      encerramento_observacoes: client.encerramento_observacoes || "",
     });
-    setEncerramentoOpen(!!client.data_fim_contrato);
+    setEncerramentoOpen(!!client.data_fim_contrato || (client.situacao_contratual || "ativo") !== "ativo");
     setDialogOpen(true);
   };
 
@@ -442,12 +472,13 @@ export default function Clients() {
     const matchesPerfil = filterPerfil === "all" || c.perfil === filterPerfil;
     const hasPending = (pendingByClient[c.razao_social] || 0) > 0;
     const cstatus = getContractStatus((c as any).data_fim_contrato, hasPending);
+    const sit = (c as any).situacao_contratual || "ativo";
+    void cstatus;
     const matchesContrato =
       filterContrato === "all" ||
-      (filterContrato === "ativos" && cstatus === "ativo") ||
-      (filterContrato === "encerrando" && cstatus === "encerrando") ||
-      (filterContrato === "encerrados_ok" && cstatus === "encerrado_ok") ||
-      (filterContrato === "encerrados_pendente" && cstatus === "encerrado_pendente");
+      (filterContrato === "ativos" && sit === "ativo") ||
+      (filterContrato === "em_encerramento" && sit === "em_encerramento") ||
+      (filterContrato === "encerrado" && sit === "encerrado");
     const own = (c as any).carteira_responsavel_id;
     const matchesCarteira = filterCarteira === "all" || (filterCarteira === "none" ? !own : own === filterCarteira);
     return matchesCarteira && matchesSearch && matchesTrib && matchesUni && matchesPerfil && matchesContrato;
@@ -479,6 +510,7 @@ export default function Clients() {
         "Cadência de fechamento": (c as any).cadencia_fechamento || "",
         "Responsabilidade desde": c.competencia_inicio || "",
         "Responsável pela carteira": ownerName((c as any).carteira_responsavel_id),
+        "Situação contratual": SITUACAO_CONTRATUAL_LABELS[(c as any).situacao_contratual || "ativo"],
         "Status do contrato": STATUS_LABEL[cstatus] || cstatus,
         "Fim do contrato": (c as any).data_fim_contrato || "",
         "Motivo do distrato": (c as any).motivo_distrato || "",
@@ -574,10 +606,9 @@ export default function Clients() {
                   <SelectTrigger className="w-[200px] h-9"><SelectValue placeholder="Contrato" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos os contratos</SelectItem>
-                    <SelectItem value="ativos">Ativos</SelectItem>
-                    <SelectItem value="encerrando">Encerrando (data futura)</SelectItem>
-                    <SelectItem value="encerrados_ok">Encerrados sem pendências</SelectItem>
-                    <SelectItem value="encerrados_pendente">Encerrados c/ pendências</SelectItem>
+                    <SelectItem value="ativos">Ativo</SelectItem>
+                    <SelectItem value="em_encerramento">Em encerramento</SelectItem>
+                    <SelectItem value="encerrado">Encerrado</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="relative w-64">
@@ -653,7 +684,10 @@ export default function Clients() {
                         encerrado_ok: "bg-gray-500/15 text-gray-600",
                         encerrado_pendente: "bg-red-500/15 text-red-600",
                       };
+                      const sitC = (c as any).situacao_contratual || "ativo";
                       const statusLabel =
+                        sitC === "em_encerramento" ? `Em encerramento · último mês ${((c as any).data_fim_contrato || "").slice(5, 7)}/${((c as any).data_fim_contrato || "").slice(0, 4)}` :
+                        sitC === "encerrado" ? "Encerrado" :
                         cstatus === "ativo" ? "Ativo" :
                         cstatus === "encerrando" ? `Encerrando em ${formatDateBR((c as any).data_fim_contrato)}` :
                         cstatus === "encerrado_ok" ? `Encerrado em ${formatDateBR((c as any).data_fim_contrato)}` :
@@ -688,7 +722,7 @@ export default function Clients() {
                         <TableCell>{c.competencia_inicio}</TableCell>
                         <TableCell className="text-sm">{ownerName((c as any).carteira_responsavel_id) || <span className="text-muted-foreground">—</span>}</TableCell>
                         <TableCell>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusStyles[cstatus]}`}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusStyles[sitC === "em_encerramento" ? "encerrando" : sitC === "encerrado" ? "encerrado_ok" : cstatus]}`}>
                             {statusLabel}
                           </span>
                         </TableCell>
@@ -831,7 +865,67 @@ export default function Clients() {
               />
             </div>
 
-            {canEditFimContrato && (
+            {(canEditFimContrato || canManageCarteira) && (
+              <div className="pt-2 border-t space-y-3">
+                <div className="space-y-2">
+                  <Label>Situação contratual</Label>
+                  <Select
+                    value={form.situacao_contratual}
+                    disabled={!canManageCarteira || form.situacao_contratual === "encerrado"}
+                    onValueChange={(v) => setForm({ ...form, situacao_contratual: v, motivo_distrato: v !== "ativo" && !(CLOSURE_MOTIVOS as readonly string[]).includes(form.motivo_distrato) ? "" : form.motivo_distrato })}
+                  >
+                    <SelectTrigger aria-label="Situação contratual"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ativo">Ativo</SelectItem>
+                      <SelectItem value="em_encerramento">Em encerramento</SelectItem>
+                      {form.situacao_contratual === "encerrado" && <SelectItem value="encerrado">Encerrado</SelectItem>}
+                    </SelectContent>
+                  </Select>
+                  {form.situacao_contratual === "encerrado" && (
+                    <p className="text-xs text-muted-foreground">Encerrado pela página Encerramentos. Para reabrir, use "Reabrir encerramento" lá.</p>
+                  )}
+                  {!canManageCarteira && <p className="text-xs text-muted-foreground">Somente Coordenação ou Administrador alteram a situação.</p>}
+                </div>
+                {form.situacao_contratual !== "ativo" ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label>Motivo *</Label>
+                        <Select value={form.motivo_distrato} onValueChange={(v) => setForm({ ...form, motivo_distrato: v })}>
+                          <SelectTrigger aria-label="Motivo do encerramento"><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>{CLOSURE_MOTIVOS.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cl-distrato">Data do distrato/baixa *</Label>
+                        <Input id="cl-distrato" type="date" value={form.data_distrato} onChange={(e) => setForm({ ...form, data_distrato: e.target.value })} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cl-ultimo">Último mês de responsabilidade *</Label>
+                        <Input id="cl-ultimo" type="month" value={form.ultimo_mes} onChange={(e) => setForm({ ...form, ultimo_mes: e.target.value })} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cl-prazo">Prazo final de entrega</Label>
+                        <Input id="cl-prazo" type="date" value={form.encerramento_prazo_entrega} onChange={(e) => setForm({ ...form, encerramento_prazo_entrega: e.target.value })} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Responsável pelo encerramento</Label>
+                      <Select value={form.encerramento_responsavel_id || "none"} onValueChange={(v) => setForm({ ...form, encerramento_responsavel_id: v === "none" ? "" : v })}>
+                        <SelectTrigger aria-label="Responsável pelo encerramento"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Sem responsável</SelectItem>
+                          {operational.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="cl-obs">Observações</Label>
+                      <Textarea id="cl-obs" rows={2} value={form.encerramento_observacoes} onChange={(e) => setForm({ ...form, encerramento_observacoes: e.target.value })} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">Os meses após o último mês de responsabilidade ficam bloqueados no Fechamento. A empresa passa a aparecer só na página Encerramentos.</p>
+                  </div>
+                ) : canEditFimContrato ? (
               <div className="pt-2 border-t">
                 <button
                   type="button"
@@ -888,6 +982,8 @@ export default function Clients() {
                     </div>
                   </div>
                 )}
+              </div>
+            ) : null}
               </div>
             )}
 

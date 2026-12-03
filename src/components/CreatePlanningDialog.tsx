@@ -1,5 +1,5 @@
 import { CoAssigneePicker } from "@/components/shared/CoAssigneePicker";
-import { useState } from "react";
+import { useState , useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { canPerformAction } from "@/hooks/use-action-permissions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -56,7 +56,7 @@ export function CreatePlanningDialog({ open, onOpenChange, onCreated, existingPl
   const [clientSearch, setClientSearch] = useState("");
   const [clientPopoverOpen, setClientPopoverOpen] = useState(false);
 
-  const { data: dbClients = [] } = useQuery({
+  const { data: dbClientsAll = [] } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => {
       const { data, error } = await supabase.from("clients").select("*").order("razao_social");
@@ -64,6 +64,8 @@ export function CreatePlanningDialog({ open, onOpenChange, onCreated, existingPl
       return data;
     },
   });
+  // Empresas encerradas saem das telas operacionais (continuam no Cadastro).
+  const dbClients = useMemo(() => dbClientsAll.filter((c: any) => c.situacao_contratual !== "encerrado"), [dbClientsAll]);
 
   const filteredClients = dbClients.filter((c: any) =>
     c.razao_social.toLowerCase().includes(clientSearch.toLowerCase())

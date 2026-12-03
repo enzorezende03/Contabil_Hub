@@ -28,6 +28,7 @@ import {
   Clock3,
   Briefcase,
   Handshake,
+  Archive,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
   { label: "Solicitação de Clientes", path: "/demandas" as AppPage, icon: ListTodo, group: "OPERAÇÃO" },
   { label: "Planejamento", path: "/planejamento" as AppPage, icon: ClipboardList, group: "OPERAÇÃO" },
   { label: "Fechamento Contábil", path: "/competencias" as AppPage, icon: Calendar, group: "OPERAÇÃO" },
+  { label: "Encerramentos", path: "/encerramentos" as AppPage, icon: Archive, group: "OPERAÇÃO" },
   { label: "Revisão", path: "/revisao" as AppPage, icon: ShieldCheck, group: "OPERAÇÃO" },
   { label: "Pendências", path: "/pendencias" as AppPage, icon: AlertOctagon, group: "OPERAÇÃO" },
   { label: "Terceirização", path: "/terceirizacao" as AppPage, icon: Handshake, group: "OPERAÇÃO" },
@@ -60,6 +62,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/demandas": "Solicitação de Clientes",
   "/planejamento": "Planejamento",
   "/competencias": "Fechamento Contábil",
+  "/encerramentos": "Encerramentos",
   "/revisao": "Revisão",
   "/pendencias": "Pendências",
   "/controle-gerencial": "Controle Gerencial",

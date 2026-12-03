@@ -113,6 +113,13 @@
       "when": 1796322753558,
       "tag": "0015_profiles_role_check_new_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796324319321,
+      "tag": "0016_client_closures",
+      "breakpoints": true
     }
   ]
 }

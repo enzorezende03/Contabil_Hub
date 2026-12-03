@@ -26,6 +26,7 @@ import BriefingReview from "./pages/BriefingReview.tsx";
 import BriefingHistory from "./pages/BriefingHistory.tsx";
 import MetasPage from "./pages/MetasPage.tsx";
 import MinhasEmpresas from "./pages/MinhasEmpresas.tsx";
+import Encerramentos from "./pages/Encerramentos";
 import Terceirizacao from "./pages/Terceirizacao.tsx";
 import MinhasTerceirizadas from "./pages/MinhasTerceirizadas.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -82,6 +83,7 @@ const AppRoutes = () => (
     <Route path="/controle-gerencial/briefing/:isoWeek" element={<RoleRoute page="/controle-gerencial"><BriefingReview /></RoleRoute>} />
     <Route path="/controle-gerencial/briefings" element={<RoleRoute page="/controle-gerencial"><BriefingHistory /></RoleRoute>} />
     <Route path="/minhas-empresas" element={<RoleRoute page="/minhas-empresas"><MinhasEmpresas /></RoleRoute>} />
+    <Route path="/encerramentos" element={<RoleRoute page="/encerramentos"><Encerramentos /></RoleRoute>} />
     <Route path="/terceirizacao" element={<RoleRoute page="/terceirizacao"><Terceirizacao /></RoleRoute>} />
     <Route path="/terceirizadas" element={<RoleRoute page="/terceirizadas"><MinhasTerceirizadas /></RoleRoute>} />
     <Route path="*" element={<NotFound />} />

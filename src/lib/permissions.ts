@@ -42,19 +42,20 @@ export type AppPage =
   | "/usuarios"
   | "/minhas-empresas"
   | "/terceirizacao"
+  | "/encerramentos"
   | "/terceirizadas";
 
 /** Pages a Parceiro externo can open (everything else is hidden and blocked). */
-export const PARTNER_PAGES: AppPage[] = ["/terceirizadas", "/competencias", "/revisao", "/pendencias"];
+export const PARTNER_PAGES: AppPage[] = ["/terceirizadas", "/competencias", "/encerramentos", "/revisao", "/pendencias"];
 
 // Default permissions (fallback when DB not loaded yet)
 const DEFAULT_ROLE_PAGES: Record<ProfileRole, AppPage[]> = {
-  coordenacao: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
-  diretoria: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
-  lider: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
-  analista: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial"],
-  assistente: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/clientes"],
-  estagiario: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/clientes"],
+  coordenacao: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/encerramentos", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
+  diretoria: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/encerramentos", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
+  lider: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/encerramentos", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
+  analista: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/encerramentos", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial"],
+  assistente: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/encerramentos", "/revisao", "/pendencias", "/clientes"],
+  estagiario: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/encerramentos", "/revisao", "/pendencias", "/clientes"],
 };
 
 // Runtime permissions – can be replaced by DB values
@@ -96,6 +97,7 @@ export const ALL_PAGES: { path: AppPage; label: string }[] = [
   { path: "/equipe", label: "Produtividade Equipe" },
   { path: "/ausencias", label: "Ausências" },
   { path: "/competencias", label: "Fechamento Contábil" },
+  { path: "/encerramentos", label: "Encerramentos" },
   { path: "/revisao", label: "Revisão de Demonstrativos" },
   { path: "/pendencias", label: "Pendências" },
   { path: "/alertas", label: "Alertas" },

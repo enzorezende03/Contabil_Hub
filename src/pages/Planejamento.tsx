@@ -276,9 +276,18 @@ export default function PlanejamentoPage() {
 
   // Base list ignoring the status filter — used so the "concluídas" drawer always
   // reflects completions in the selected period regardless of the kanban status filter.
+  const { data: closedClientNames = [] } = useQuery({
+    queryKey: ["closed-client-names"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("clients").select("razao_social").eq("situacao_contratual", "encerrado");
+      if (error) throw error;
+      return (data || []).map((c: any) => c.razao_social as string);
+    },
+  });
   const filteredIgnoringStatus = useMemo(() => {
     return planningsWithDerivedStatus
       .filter((d) => {
+        if (closedClientNames.includes(d.client)) return false;
         if (!canSeeAll && user && d.assignee !== user.id && !(d.coAssignees ?? []).includes(user.id)) return false;
         if (search && !d.client.toLowerCase().includes(search.toLowerCase()) && !d.description.toLowerCase().includes(search.toLowerCase())) return false;
         if (filterType !== "all" && !d.types.includes(filterType as DemandType)) return false;
@@ -294,7 +303,7 @@ export default function PlanejamentoPage() {
         return true;
       })
       .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
-  }, [search, filterType, filterAssignee, filterDateFrom, filterDateTo, filterWithPendency, planningsWithDerivedStatus, canSeeAll, user, pendenciesByPlanning]);
+  }, [search, filterType, filterAssignee, filterDateFrom, filterDateTo, filterWithPendency, planningsWithDerivedStatus, canSeeAll, user, pendenciesByPlanning, closedClientNames]);
 
   const filtered = useMemo(() => {
     return filteredIgnoringStatus.filter((d) => {

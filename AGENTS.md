@@ -1,0 +1,6 @@
+
+## Terceirização (parceiros externos)
+- Partner users are identified by `public.is_partner()` (user_roles 'parceiro' or a `partner_users` row); internal helpers (`is_active_staff`, `is_team_member`, `is_coordenacao`, `has_action_permission`) return false for partners — why: partners must never inherit internal staff access.
+- Partner scoping uses RESTRICTIVE policies ("Partner scope"/"Partner blocked") plus separate permissive "Partner ..." policies; every new table must get one of them — why: keeps internal rules untouched while capping partners.
+- Partners read companies only through `partner_clients()`, never `clients` directly — why: hides contract/financial columns.
+- `demand_status_entries` and `closing_attachments` carry `client_id`, auto-filled from razão social by trigger; policies filter by `client_id` — why: names are not unique/stable.

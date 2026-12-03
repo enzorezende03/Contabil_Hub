@@ -15,6 +15,20 @@
       "when": 1795633873760,
       "tag": "0001_add_co_assignees",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796306996395,
+      "tag": "0002_terceirizacao_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796307071559,
+      "tag": "0003_terceirizacao_perfil_parceiro",
+      "breakpoints": true
     }
   ]
 }

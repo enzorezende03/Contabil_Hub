@@ -15,6 +15,8 @@ const ROLE_OPTIONS: { value: TeamRole; label: string }[] = [
   { value: "assistente", label: "Assistente" },
   { value: "analista", label: "Analista" },
   { value: "coordenacao", label: "Coordenação" },
+  { value: "diretoria", label: "Diretoria" },
+  { value: "lider", label: "Líder" },
 ];
 
 type RolePerms = Record<ProfileRole, AppPage[]>;

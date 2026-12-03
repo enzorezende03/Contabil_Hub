@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { TeamMember, TeamRole } from "@/lib/types";
+import { isNoTaskRole } from "@/lib/roles";
 
-const VALID_ROLES: TeamRole[] = ["estagiario", "assistente", "analista", "coordenacao"];
+const VALID_ROLES: TeamRole[] = ["estagiario", "assistente", "analista", "coordenacao", "diretoria", "lider"];
 
 interface UseTeamMembersOptions {
   /** If true, exclude users with role "coordenacao" from the result. */
@@ -36,7 +37,7 @@ export function useTeamMembers(options: UseTeamMembersOptions = {}) {
   });
 
   const members = (query.data ?? []).filter(
-    (m) => !excludeCoordenacao || m.role !== "coordenacao"
+    (m) => !excludeCoordenacao || !isNoTaskRole(m.role)
   );
 
   return {

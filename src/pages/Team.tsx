@@ -21,6 +21,8 @@ import {
 
 const ROLE_LABELS: Record<string, string> = {
   coordenacao: "Coordenação",
+  diretoria: "Diretoria",
+  lider: "Líder",
   analista: "Analista",
   assistente: "Assistente",
   estagiario: "Estagiário",

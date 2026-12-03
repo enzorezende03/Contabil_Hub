@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isManagementRole } from "@/lib/roles";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,7 +13,7 @@ type Note = { id: string; client_id: string; texto: string; author_id: string; c
 
 export function ClientNotes({ clientId, compact }: { clientId: string; compact?: boolean }) {
   const { user, profile, isAdmin } = useAuth();
-  const canManage = isAdmin || profile?.role === "coordenacao";
+  const canManage = isAdmin || isManagementRole(profile?.role);
   const { members } = useTeamMembers();
   const qc = useQueryClient();
   const [text, setText] = useState("");

@@ -4,7 +4,9 @@
 export type ProfileRole = string;
 
 export const BUILTIN_ROLES: { value: string; label: string }[] = [
+  { value: "diretoria", label: "Diretoria" },
   { value: "coordenacao", label: "Coordenação" },
+  { value: "lider", label: "Líder" },
   { value: "analista", label: "Analista" },
   { value: "assistente", label: "Assistente" },
   { value: "estagiario", label: "Estagiário" },
@@ -48,6 +50,8 @@ export const PARTNER_PAGES: AppPage[] = ["/terceirizadas", "/competencias", "/re
 // Default permissions (fallback when DB not loaded yet)
 const DEFAULT_ROLE_PAGES: Record<ProfileRole, AppPage[]> = {
   coordenacao: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
+  diretoria: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
+  lider: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial", "/configuracoes", "/usuarios", "/terceirizacao"],
   analista: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/alertas", "/clientes", "/controle-gerencial"],
   assistente: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/clientes"],
   estagiario: ["/", "/demandas", "/planejamento", "/equipe", "/ausencias", "/competencias", "/revisao", "/pendencias", "/clientes"],

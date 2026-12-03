@@ -1,4 +1,5 @@
 import { CoAssigneePicker } from "@/components/shared/CoAssigneePicker";
+import { isManagementRole, isNoTaskRole } from "@/lib/roles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
@@ -36,7 +37,7 @@ const STATUS_OPTS: [string, string][] = [
 export function DemandDetailsDialog({ open, onOpenChange, demand, onChanged }: Props) {
   const { members } = useTeamMembers();
   const { user, profile, isAdmin } = useAuth();
-  const canManage = isAdmin || profile?.role === "coordenacao";
+  const canManage = isAdmin || isManagementRole(profile?.role);
   const [mode, setMode] = useState<"view" | "edit" | "delete">("view");
   const [form, setForm] = useState<any>({});
   const [just, setJust] = useState("");
@@ -156,9 +157,9 @@ export function DemandDetailsDialog({ open, onOpenChange, demand, onChanged }: P
               <div><Label className="text-xs">Responsável</Label>
                 <select className={sel} value={form.assignee} onChange={(e) => set("assignee", e.target.value)}>
                   {!members.some((m) => m.id === form.assignee) && <option value={form.assignee}>—</option>}
-                  {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                  {members.filter((m) => !isNoTaskRole(m.role) || m.id === form.assignee).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select></div>
-              <CoAssigneePicker members={members.filter((m) => m.role !== "coordenacao")} value={form.co_assignees ?? []} onChange={(v) => set("co_assignees", v)} excludeId={form.assignee} />
+              <CoAssigneePicker members={members.filter((m) => !isNoTaskRole(m.role))} value={form.co_assignees ?? []} onChange={(v) => set("co_assignees", v)} excludeId={form.assignee} />
               <div><Label className="text-xs">Status</Label>
                 <select className={sel} value={form.status} onChange={(e) => set("status", e.target.value)}>
                   {STATUS_OPTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

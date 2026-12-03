@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { isManagementRole } from "@/lib/roles";
 import { Checkbox } from "@/components/ui/checkbox";
 import AppLayout from "@/components/AppLayout";
 import { supabase } from "@/integrations/supabase/client";
@@ -170,8 +171,8 @@ export function normalizeCompetencia(input: unknown): string | null {
 export default function Clients() {
   const { session, profile, isAdmin } = useAuth();
   useActionPermissions();
-  const canManageCarteira = isAdmin || profile?.role === "coordenacao";
-  const { members: operational } = useTeamMembers();
+  const canManageCarteira = isAdmin || isManagementRole(profile?.role);
+  const { members: operational } = useTeamMembers({ excludeCoordenacao: true });
   const ownerName = (id?: string | null) => operational.find((m) => m.id === id)?.name || "";
   const [filterCarteira, setFilterCarteira] = useState<string>("all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());

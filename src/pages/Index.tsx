@@ -210,7 +210,7 @@ export default function Dashboard() {
     return [...byUser.entries()]
       .filter(([userId]) => {
         const p: any = profileMap.get(userId);
-        return p && p.role !== "coordenacao";
+        return p && !["coordenacao", "diretoria"].includes(p.role);
       })
       .map(([userId, stats]) => ({
         name: ((profileMap.get(userId) as any)?.display_name || "Usuário").split(" ")[0],

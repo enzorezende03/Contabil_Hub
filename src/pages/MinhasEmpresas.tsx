@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { isManagementRole } from "@/lib/roles";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useClientPortfolio } from "@/hooks/use-client-portfolio";
@@ -19,9 +20,9 @@ const UNI: Record<string, string> = { "2m_contabilidade": "2M Contabilidade", "2
 
 export default function MinhasEmpresas() {
   const { user, profile, isAdmin } = useAuth();
-  const canManage = isAdmin || profile?.role === "coordenacao";
+  const canManage = isAdmin || isManagementRole(profile?.role);
   const { clients, refetch } = useClientPortfolio();
-  const { members: operational } = useTeamMembers();
+  const { members: operational } = useTeamMembers({ excludeCoordenacao: true });
   const [owner, setOwner] = useState<string>(canManage ? "all" : "");
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);

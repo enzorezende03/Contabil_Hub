@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { isManagementRole } from "@/lib/roles";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
@@ -29,7 +30,7 @@ const fmtD = (v?: string | null) => (v ? new Date(v + "T12:00:00").toLocaleDateS
 
 export default function Terceirizacao() {
   const { isAdmin, profile } = useAuth();
-  const canEdit = isAdmin || profile?.role === "coordenacao";
+  const canEdit = isAdmin || isManagementRole(profile?.role);
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const tab = params.get("aba") || "empresas";

@@ -1,4 +1,5 @@
 import { CoAssigneePicker } from "@/components/shared/CoAssigneePicker";
+import { isManagementRole } from "@/lib/roles";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { canPerformAction } from "@/hooks/use-action-permissions";
@@ -30,9 +31,9 @@ const MONTH_NAMES: Record<string, string> = {
 
 export function EditPlanningDialog({ open, onOpenChange, planning, onSaved }: Props) {
   const { profile, isAdmin, user } = useAuth();
-  const { members: teamMembers } = useTeamMembers();
+  const { members: teamMembers } = useTeamMembers({ excludeCoordenacao: true });
   const canEditDates = isAdmin || canPerformAction("edit_dates", profile?.role);
-  const canEdit = isAdmin || profile?.role === "coordenacao" || planning?.assignee === user?.id;
+  const canEdit = isAdmin || isManagementRole(profile?.role) || planning?.assignee === user?.id;
 
   const [types, setTypes] = useState<Set<DemandType>>(new Set());
   const [months, setMonths] = useState<Set<string>>(new Set());

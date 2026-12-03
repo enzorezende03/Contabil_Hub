@@ -1,5 +1,6 @@
 
 ## Terceirização (parceiros externos)
+- Management roles are `coordenacao`, `diretoria`, `lider` (`src/lib/roles.ts`, DB `is_coordenacao`); `coordenacao`/`diretoria` never get tasks or carteiras (`excludeCoordenacao`), `lider` does — why: leadership without own workload.
 - Partner users are identified by `public.is_partner()` (user_roles 'parceiro' or a `partner_users` row); internal helpers (`is_active_staff`, `is_team_member`, `is_coordenacao`, `has_action_permission`) return false for partners — why: partners must never inherit internal staff access.
 - Partner scoping uses RESTRICTIVE policies ("Partner scope"/"Partner blocked") plus separate permissive "Partner ..." policies; every new table must get one of them — why: keeps internal rules untouched while capping partners.
 - Partners read companies only through `partner_clients()`, never `clients` directly — why: hides contract/financial columns.

@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
         .from('profiles').select('role, archived_at').eq('user_id', callingUser.id).maybeSingle()
       const { data: callerPartner } = await adminClient
         .from('user_roles').select('role').eq('user_id', callingUser.id).eq('role', 'parceiro').maybeSingle()
-      allowed = callerProfile?.role === 'coordenacao' && !callerProfile?.archived_at && !callerPartner
+      allowed = ['coordenacao','diretoria','lider'].includes(callerProfile?.role) && !callerProfile?.archived_at && !callerPartner
     }
     if (!allowed) {
       return new Response(JSON.stringify({ error: 'Apenas administradores podem criar usuários' }), {

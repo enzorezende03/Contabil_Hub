@@ -38,7 +38,7 @@ export default function PendenciasPage() {
   const { user, profile, isPartner } = useAuth();
   const role = profile?.role || "";
   // Parceiro externo: só ver, responder itens, comentar e anexar.
-  const canBulkManage = !isPartner && (role === "coordenacao" || role === "analista");
+  const canBulkManage = !isPartner && (["coordenacao", "diretoria", "lider", "analista"].includes(role as string));
   const qc = useQueryClient();
   const [tab, setTab] = useState<"externas" | "internas" | "resolvidas">("externas");
   const [search, setSearch] = useState("");

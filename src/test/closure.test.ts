@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checklistComplete, monthsPending, responsibilityMonths, lastDayOfMonth } from "@/lib/closure";
+import { checklistComplete, matchesUnidade, monthsPending, responsibilityMonths, lastDayOfMonth, closureUnitLabel } from "@/lib/closure";
 
 describe("encerramento", () => {
   it("meses vão do início até o último mês de responsabilidade", () => {
@@ -27,5 +27,17 @@ describe("encerramento", () => {
   });
   it("último mês grava o último dia do mês", () => {
     expect(lastDayOfMonth("2026-02")).toBe("2026-02-28");
+  });
+  it("filtro de unidade sem seleção mostra todas e com seleção mostra só a unidade", () => {
+    expect(matchesUnidade("2m_saude", [])).toBe(true);
+    expect(matchesUnidade("2m_saude", ["2m_saude"])).toBe(true);
+    expect(matchesUnidade("2m_saude", ["2m_contabilidade"])).toBe(false);
+    expect(matchesUnidade("2m_contabilidade", ["2m_saude", "2m_contabilidade"])).toBe(true);
+  });
+  it("cliente sem unidade cadastrada entra no filtro padrão e não some do painel", () => {
+    expect(matchesUnidade(null, ["2m_contabilidade"])).toBe(true);
+    expect(matchesUnidade(undefined, ["2m_saude"])).toBe(false);
+    expect(closureUnitLabel(null)).toBe("2M Contabilidade");
+    expect(closureUnitLabel("2m_saude")).toBe("2M Saúde");
   });
 });

@@ -13,6 +13,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { CellTriBar } from "@/components/competencias/CellTriBar";
+import { MultiSelectFilter } from "@/components/MultiSelectFilter";
+import { UNIDADE_OPTIONS, closureUnitLabel, matchesUnidade } from "@/lib/closure";
 import { ClosureDrawer, closureProgress, type ClosureClient, type ClosureStatusRow } from "@/components/encerramentos/ClosureDrawer";
 
 const fmtD = (v?: string | null) => (v ? new Date(v + "T12:00:00").toLocaleDateString("pt-BR") : "—");
@@ -27,13 +29,14 @@ export default function Encerramentos() {
   const tab = params.get("aba") || "abertos";
   const search = params.get("busca") || "";
   const openId = params.get("empresa");
+  const selectedUnidade = (params.get("unidades") || "").split(",").filter(Boolean);
   const setParam = (k: string, v: string | null) => setParams((prev) => { const p = new URLSearchParams(prev); if (v) p.set(k, v); else p.delete(k); return p; }, { replace: true });
 
   const { data: clients = [], isLoading } = useQuery({
     queryKey: ["closure-clients"],
     queryFn: async () => {
       const { data, error } = await supabase.from("clients")
-        .select("id, razao_social, cnpj, tributacao, competencia_inicio, data_fim_contrato, motivo_distrato, data_distrato, encerramento_prazo_entrega, encerramento_responsavel_id, encerramento_observacoes, encerramento_pendente_desde, situacao_contratual, encerrado_em, encerrado_por")
+        .select("id, razao_social, cnpj, tributacao, unidade, competencia_inicio, data_fim_contrato, motivo_distrato, data_distrato, encerramento_prazo_entrega, encerramento_responsavel_id, encerramento_observacoes, encerramento_pendente_desde, situacao_contratual, encerrado_em, encerrado_por")
         .in("situacao_contratual", ["em_encerramento", "encerrado"]).order("razao_social");
       if (error) throw error;
       return (data || []) as ClosureClient[];
@@ -52,8 +55,9 @@ export default function Encerramentos() {
   });
 
   const today = todayIso();
-  const open = clients.filter((c) => c.situacao_contratual === "em_encerramento");
-  const closed = clients.filter((c) => c.situacao_contratual === "encerrado");
+  const scoped = clients.filter((c) => matchesUnidade(c.unidade, selectedUnidade));
+  const open = scoped.filter((c) => c.situacao_contratual === "em_encerramento");
+  const closed = scoped.filter((c) => c.situacao_contratual === "encerrado");
   const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
   const kpis = {
     abertos: open.length,
@@ -92,6 +96,13 @@ export default function Encerramentos() {
             </TabsList>
           </Tabs>
           <Input className="w-64 h-9" placeholder="Buscar empresa ou CNPJ" aria-label="Buscar empresa" value={search} onChange={(e) => setParam("busca", e.target.value || null)} />
+          <MultiSelectFilter
+            allLabel="Todas as unidades"
+            options={UNIDADE_OPTIONS}
+            value={selectedUnidade}
+            onChange={(next) => setParam("unidades", next.length ? next.join(",") : null)}
+            width="160px"
+          />
         </div>
 
         <div className="rounded-lg border bg-card overflow-x-auto">
@@ -110,7 +121,7 @@ export default function Encerramentos() {
                 const late = c.situacao_contratual === "em_encerramento" && !!c.encerramento_prazo_entrega && c.encerramento_prazo_entrega < today;
                 return (
                   <TableRow key={c.id} className="cursor-pointer" onClick={() => setParam("empresa", c.id)}>
-                    <TableCell><div className="font-medium text-sm">{c.razao_social}</div><div className="text-xs text-muted-foreground font-mono">{fmtCnpj(c.cnpj)}</div></TableCell>
+                    <TableCell><div className="flex flex-wrap items-center gap-2"><span className="font-medium text-sm">{c.razao_social}</span><span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap", (c.unidade || "2m_contabilidade") === "2m_saude" ? "bg-emerald-500/15 text-emerald-600" : "bg-blue-500/15 text-blue-600")}>{closureUnitLabel(c.unidade)}</span></div><div className="text-xs text-muted-foreground font-mono">{fmtCnpj(c.cnpj)}</div></TableCell>
                     <TableCell className="text-sm">{c.motivo_distrato || "—"}</TableCell>
                     <TableCell className="text-sm">{fmtD(c.data_distrato)}</TableCell>
                     <TableCell className="text-sm">{c.data_fim_contrato ? `${c.data_fim_contrato.slice(5, 7)}/${c.data_fim_contrato.slice(0, 4)}` : "—"}</TableCell>

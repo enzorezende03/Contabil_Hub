@@ -15,6 +15,25 @@ export const CLOSURE_MOTIVOS = [
   "Outro",
 ] as const;
 
+/** Unidades do grupo: usadas nos filtros e etiquetas de Encerramentos. */
+export const UNIDADE_LABELS: Record<string, string> = {
+  "2m_contabilidade": "2M Contabilidade",
+  "2m_saude": "2M Saúde",
+};
+
+export const UNIDADE_OPTIONS = Object.entries(UNIDADE_LABELS).map(([value, label]) => ({ value, label }));
+
+export const DEFAULT_UNIDADE = "2m_contabilidade";
+
+export function closureUnitLabel(unidade?: string | null) {
+  return UNIDADE_LABELS[unidade || DEFAULT_UNIDADE] || (unidade || "—");
+}
+
+/** Filtro de unidade: vazio = todas; cliente sem unidade cadastrada conta como padrão. */
+export function matchesUnidade(unidade: string | null | undefined, selected: string[]) {
+  return selected.length === 0 || selected.includes(unidade || DEFAULT_UNIDADE);
+}
+
 export const CLOSURE_ITEMS: { key: string; label: string; simplesOnly?: boolean }[] = [
   { key: "fechamento_mensal", label: "Fechamento mensal até o último mês" },
   { key: "balanco_encerramento", label: "Balanço/demonstrações de encerramento" },

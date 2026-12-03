@@ -20,6 +20,7 @@ export type ClosureClient = {
   data_fim_contrato: string | null; motivo_distrato: string | null; data_distrato: string | null;
   encerramento_prazo_entrega: string | null; encerramento_responsavel_id: string | null; encerramento_observacoes: string | null; encerramento_pendente_desde?: string | null;
   situacao_contratual: string; encerrado_em: string | null; encerrado_por: string | null;
+  unidade?: string | null;
 };
 export type ClosureStatusRow = { client_id: string; month: string; year: string; demand_type: string; status: string };
 type Attachment = { path: string; name: string; size?: number };

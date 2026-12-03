@@ -18,6 +18,7 @@ import {
   REVOKE_REMINDER, SITUACAO_LABELS, fmtComp, needsRevokeReminder, type OutsourcingAttachment,
 } from "@/lib/outsourcing";
 import { ServiceChecks } from "./ServiceChecks";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export type OutsourcingLink = Record<string, any> & { id: string; client_id: string; partner_id: string };
 
@@ -45,6 +46,19 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [delOpen, setDelOpen] = useState(false);
+  const [justif, setJustif] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  const { data: partnerList = [] } = useQuery({
+    queryKey: ["outsourcing-partners"],
+    enabled: mode === "2m",
+    queryFn: async () => {
+      const { data, error } = await supabase.from("outsourcing_partners").select("*").order("nome");
+      if (error) throw error;
+      return data || [];
+    },
+  });
 
   useEffect(() => {
     if (link) setForm({ ...link });
@@ -100,7 +114,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
     setSaving(true);
     const partnerFields = ["responsavel_parceiro", "prazo_parceiro", "concluida_em", "situacao"];
     const fields = is2M
-      ? [...partnerFields, "competencia_inicio", "competencia_fim", "servicos", "responsavel_2m", "prazo_sugerido_2m", "acesso_documentos", "acesso_ecac", "acesso_sci", "acessos_revogados", "enviada_em"]
+      ? [...partnerFields, "partner_id", "competencia_inicio", "competencia_fim", "servicos", "responsavel_2m", "prazo_sugerido_2m", "acesso_documentos", "acesso_ecac", "acesso_sci", "acessos_revogados", "enviada_em"]
       : partnerFields;
     const patch: Record<string, any> = {};
     fields.forEach((k) => {
@@ -113,6 +127,23 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
     if (error) { toast.error(error.message); return; }
     toast.success("Vínculo atualizado");
     refresh();
+  };
+
+  const removeLink = async () => {
+    if (justif.trim().length < 5) { toast.error("Informe a justificativa (mínimo 5 caracteres)"); return; }
+    setDeleting(true);
+    const { error: logErr } = await supabase.from("demand_deletions").insert({
+      demand_id: link.id, client: clientName, justificativa: justif.trim(), deleted_by: user!.id,
+      snapshot: { origem: "terceirizacao", parceiro: partnerName, vinculo: link, historico: events } as any,
+    });
+    if (logErr) { setDeleting(false); toast.error(logErr.message); return; }
+    const { error } = await supabase.from("client_outsourcing").delete().eq("id", link.id);
+    setDeleting(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Repasse excluído");
+    setDelOpen(false); setJustif("");
+    qc.invalidateQueries({ queryKey: ["outsourcing-links"] });
+    onClose();
   };
 
   const sendNote = async () => {
@@ -176,6 +207,13 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
           <h3 className="text-sm font-semibold">Dados do vínculo</h3>
           {is2M && (
             <>
+              <div>
+                <Label>Parceiro</Label>
+                <Select disabled={!editable} value={form.partner_id || ""} onValueChange={(v) => set("partner_id", v)}>
+                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectContent>{(partnerList as any[]).filter((p) => p.ativo || p.id === link.partner_id).map((p) => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label htmlFor="od-1">Competência início</Label><Input id="od-1" type="month" disabled={!editable} value={toMonth(form.competencia_inicio)} onChange={(e) => set("competencia_inicio", fromMonth(e.target.value))} /></div>
                 <div><Label htmlFor="od-2">Competência fim</Label><Input id="od-2" type="month" disabled={!editable} value={toMonth(form.competencia_fim)} onChange={(e) => set("competencia_fim", fromMonth(e.target.value))} /></div>
@@ -240,7 +278,8 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
         )}
 
         {editable && (
-          <div className="mt-4 flex justify-end">
+          <div className="mt-4 flex justify-between gap-2">
+            {is2M ? <Button variant="outline" className="text-destructive" onClick={() => setDelOpen(true)}>Excluir repasse</Button> : <span />}
             <Button onClick={save} disabled={saving}>{saving ? "Salvando..." : "Salvar alterações"}</Button>
           </div>
         )}
@@ -302,6 +341,21 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
           )}
         </section>
       </SheetContent>
+      <AlertDialog open={delOpen} onOpenChange={(o) => { setDelOpen(o); if (!o) setJustif(""); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir repasse</AlertDialogTitle>
+            <AlertDialogDescription>
+              {clientName} · {partnerName}. O parceiro perde o acesso a esta empresa. Uma cópia do repasse e do histórico fica guardada com a justificativa.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <Textarea aria-label="Justificativa" placeholder="Justificativa da exclusão..." value={justif} onChange={(e) => setJustif(e.target.value)} />
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+            <Button variant="destructive" onClick={removeLink} disabled={deleting || justif.trim().length < 5}>{deleting ? "Excluindo..." : "Excluir"}</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Sheet>
   );
 }

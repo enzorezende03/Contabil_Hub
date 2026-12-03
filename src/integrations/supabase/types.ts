@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      _tmp_test_out: {
+        Row: {
+          k: string | null
+          v: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          k?: string | null
+          v?: string | null
+        }
+        Update: {
+          k?: string | null
+          v?: string | null
+        }
+        Relationships: []
+      }
       backlog_snapshots: {
         Row: {
           created_at: string

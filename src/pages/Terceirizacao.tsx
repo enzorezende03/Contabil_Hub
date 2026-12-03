@@ -149,6 +149,7 @@ export default function Terceirizacao() {
                         <div className="flex gap-1">
                           <Badge variant="outline" className={cn(l.acesso_documentos && "border-success bg-success/15 text-success")}>{OUTSOURCING_ACCESS_LABELS.acesso_documentos}</Badge>
                           <Badge variant="outline" className={cn(l.acesso_ecac && "border-success bg-success/15 text-success")}>{OUTSOURCING_ACCESS_LABELS.acesso_ecac}</Badge>
+                          <Badge variant="outline" className={cn(l.acesso_sci && "border-success bg-success/15 text-success")}>{OUTSOURCING_ACCESS_LABELS.acesso_sci}</Badge>
                         </div>
                       </TableCell>
                       <TableCell><MonthStrip clientId={l.client_id} inicio={l.competencia_inicio} fim={l.competencia_fim} rows={statusRows} /></TableCell>
@@ -166,9 +167,9 @@ export default function Terceirizacao() {
           <TabsContent value="acessos">
             <div className="rounded-lg border bg-card">
               <Table>
-                <TableHeader><TableRow><TableHead>Empresa</TableHead><TableHead>Parceiro</TableHead><TableHead>Concluída em</TableHead><TableHead>Nibo</TableHead><TableHead>e-CAC</TableHead><TableHead /></TableRow></TableHeader>
+                <TableHeader><TableRow><TableHead>Empresa</TableHead><TableHead>Parceiro</TableHead><TableHead>Concluída em</TableHead><TableHead>Nibo</TableHead><TableHead>e-CAC</TableHead><TableHead>SCI</TableHead><TableHead /></TableRow></TableHeader>
                 <TableBody>
-                  {filtered.filter((l: any) => needsRevokeReminder(l)).length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">Nenhum acesso pendente de revogação.</TableCell></TableRow>}
+                  {filtered.filter((l: any) => needsRevokeReminder(l)).length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Nenhum acesso pendente de revogação.</TableCell></TableRow>}
                   {filtered.filter((l: any) => needsRevokeReminder(l)).map((l: any) => (
                     <TableRow key={l.id}>
                       <TableCell className="font-medium text-sm">{clientName(l.client_id)}</TableCell>
@@ -176,6 +177,7 @@ export default function Terceirizacao() {
                       <TableCell className="text-sm">{fmtD(l.concluida_em)}</TableCell>
                       <TableCell className="text-sm">{l.acesso_documentos ? "Liberado" : "—"}</TableCell>
                       <TableCell className="text-sm">{l.acesso_ecac ? "Liberado" : "—"}</TableCell>
+                      <TableCell className="text-sm">{l.acesso_sci ? "Liberado" : "—"}</TableCell>
                       <TableCell className="text-right">{canEdit && <Button size="sm" variant="destructive" onClick={() => revoke(l.id)}>Marcar como revogado</Button>}</TableCell>
                     </TableRow>
                   ))}

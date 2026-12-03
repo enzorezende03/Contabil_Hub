@@ -20,7 +20,7 @@ export function RepassarDialog({ open, onOpenChange, clients, partners }: {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { members } = useTeamMembers();
-  const empty = { client_id: null as string | null, partner_id: "", ini: "", fim: "", servicos: [] as string[], resp: "", prazo: "", nibo: false, ecac: false };
+  const empty = { client_id: null as string | null, partner_id: "", ini: "", fim: "", servicos: [] as string[], resp: "", prazo: "", nibo: false, ecac: false, sci: false };
   const [f, setF] = useState(empty);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof empty, v: any) => setF((s) => ({ ...s, [k]: v }));
@@ -36,8 +36,8 @@ export function RepassarDialog({ open, onOpenChange, clients, partners }: {
       client_id: f.client_id, partner_id: f.partner_id,
       competencia_inicio: `${f.ini}-01`, competencia_fim: f.fim ? `${f.fim}-01` : null,
       servicos: f.servicos, responsavel_2m: f.resp || null, prazo_sugerido_2m: f.prazo || null,
-      acesso_documentos: f.nibo, acesso_ecac: f.ecac,
-      situacao: f.nibo || f.ecac ? "liberada" : "aguardando_acesso",
+      acesso_documentos: f.nibo, acesso_ecac: f.ecac, acesso_sci: f.sci,
+      situacao: f.nibo || f.ecac || f.sci ? "liberada" : "aguardando_acesso",
       enviada_em: new Date().toISOString().slice(0, 10), created_by: user?.id,
     } as any);
     setBusy(false);
@@ -79,6 +79,7 @@ export function RepassarDialog({ open, onOpenChange, clients, partners }: {
           <div className="flex gap-6">
             <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.nibo} onCheckedChange={(v) => set("nibo", !!v)} />{OUTSOURCING_ACCESS_LABELS.acesso_documentos}</label>
             <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.ecac} onCheckedChange={(v) => set("ecac", !!v)} />{OUTSOURCING_ACCESS_LABELS.acesso_ecac}</label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.sci} onCheckedChange={(v) => set("sci", !!v)} />{OUTSOURCING_ACCESS_LABELS.acesso_sci}</label>
           </div>
         </div>
         <DialogFooter>

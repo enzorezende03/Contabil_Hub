@@ -259,6 +259,10 @@ export type Database = {
           acesso_ecac_em: string | null
           acesso_ecac_marcado_em: string | null
           acesso_ecac_por: string | null
+          acesso_sci: boolean
+          acesso_sci_em: string | null
+          acesso_sci_marcado_em: string | null
+          acesso_sci_por: string | null
           acessos_revogados: boolean
           acessos_revogados_em: string | null
           acessos_revogados_por: string | null
@@ -291,6 +295,10 @@ export type Database = {
           acesso_ecac_em?: string | null
           acesso_ecac_marcado_em?: string | null
           acesso_ecac_por?: string | null
+          acesso_sci?: boolean
+          acesso_sci_em?: string | null
+          acesso_sci_marcado_em?: string | null
+          acesso_sci_por?: string | null
           acessos_revogados?: boolean
           acessos_revogados_em?: string | null
           acessos_revogados_por?: string | null
@@ -322,6 +330,10 @@ export type Database = {
           acesso_ecac_em?: string | null
           acesso_ecac_marcado_em?: string | null
           acesso_ecac_por?: string | null
+          acesso_sci?: boolean
+          acesso_sci_em?: string | null
+          acesso_sci_marcado_em?: string | null
+          acesso_sci_por?: string | null
           acessos_revogados?: boolean
           acessos_revogados_em?: string | null
           acessos_revogados_por?: string | null

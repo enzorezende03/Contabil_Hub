@@ -6,9 +6,10 @@ export const OUTSOURCING_ACCESS_LABELS = {
   acesso_contabil: "Contábil",
   acesso_documentos: "Nibo",
   acesso_ecac: "e-CAC",
+  acesso_sci: "SCI",
 } as const;
 
-export const REVOKE_REMINDER = "Retirar acesso no Nibo e no e-CAC";
+export const REVOKE_REMINDER = "Retirar acesso no Nibo, no e-CAC e no SCI";
 
 export function needsRevokeReminder(o: { situacao: string; acessos_revogados: boolean }) {
   return o.situacao === "concluida" && !o.acessos_revogados;

@@ -100,7 +100,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
     setSaving(true);
     const partnerFields = ["responsavel_parceiro", "prazo_parceiro", "concluida_em", "situacao"];
     const fields = is2M
-      ? [...partnerFields, "competencia_inicio", "competencia_fim", "servicos", "responsavel_2m", "prazo_sugerido_2m", "acesso_documentos", "acesso_ecac", "acessos_revogados", "enviada_em"]
+      ? [...partnerFields, "competencia_inicio", "competencia_fim", "servicos", "responsavel_2m", "prazo_sugerido_2m", "acesso_documentos", "acesso_ecac", "acesso_sci", "acessos_revogados", "enviada_em"]
       : partnerFields;
     const patch: Record<string, any> = {};
     fields.forEach((k) => {
@@ -144,7 +144,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
     window.open(data.signedUrl, "_blank", "noopener");
   };
 
-  const accessRow = (key: "acesso_documentos" | "acesso_ecac", label: string, at?: string, by?: string) => (
+  const accessRow = (key: "acesso_documentos" | "acesso_ecac" | "acesso_sci", label: string, at?: string, by?: string) => (
     <div className="flex items-center justify-between gap-2 rounded-md border p-2">
       <label className="flex items-center gap-2 text-sm">
         <Checkbox checked={!!form[key]} disabled={!is2M || !editable} onCheckedChange={(v) => set(key, !!v)} />
@@ -226,6 +226,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
             <h3 className="text-sm font-semibold">Acessos</h3>
             {accessRow("acesso_documentos", OUTSOURCING_ACCESS_LABELS.acesso_documentos, "acesso_documentos_marcado_em", "acesso_documentos_por")}
             {accessRow("acesso_ecac", OUTSOURCING_ACCESS_LABELS.acesso_ecac, "acesso_ecac_marcado_em", "acesso_ecac_por")}
+            {accessRow("acesso_sci", OUTSOURCING_ACCESS_LABELS.acesso_sci, "acesso_sci_marcado_em", "acesso_sci_por")}
             <div className="flex items-center justify-between gap-2 rounded-md border p-2">
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={!!form.acessos_revogados} disabled={!editable} onCheckedChange={(v) => set("acessos_revogados", !!v)} />

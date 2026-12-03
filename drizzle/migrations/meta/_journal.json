@@ -92,6 +92,13 @@
       "when": 1796318532072,
       "tag": "0012_terceirizacao_anexos_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796322453589,
+      "tag": "0013_add_sci_access",
+      "breakpoints": true
     }
   ]
 }

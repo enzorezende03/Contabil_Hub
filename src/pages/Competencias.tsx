@@ -1885,9 +1885,11 @@ export default function CompetenciasPage() {
                             <FileCheck className="w-4 h-4 text-emerald-500" />
                             <span className="text-xs text-emerald-600 font-medium truncate flex-1">{attachment.file_name}</span>
                             <button
-                              onClick={() => {
-                                const { data } = supabase.storage.from("demonstracoes-contabeis").getPublicUrl(attachment.file_path);
-                                window.open(data.publicUrl, "_blank");
+                              onClick={async () => {
+                                const win = window.open("", "_blank");
+                                const { data, error } = await supabase.storage.from("demonstracoes-contabeis").createSignedUrl(attachment.file_path, 600);
+                                if (error || !data?.signedUrl) { win?.close(); toast.error("Não foi possível abrir o anexo"); return; }
+                                if (win) win.location.href = data.signedUrl; else window.open(data.signedUrl, "_blank");
                               }}
                               className="text-[10px] text-primary hover:underline"
                             >

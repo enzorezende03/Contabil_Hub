@@ -29,7 +29,6 @@ import { PlanningTimeline } from "@/components/PlanningTimeline";
 import { useActivePendenciesByPlanning, type CellPendencyInfo } from "@/hooks/use-pendencies";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PlanningCard } from "@/components/planning/PlanningCard";
-import { PlanningWorkloadBar } from "@/components/planning/PlanningWorkloadBar";
 import { toast } from "sonner";
 
 type ViewMode = "list" | "kanban" | "timeline";
@@ -106,18 +105,7 @@ export default function PlanejamentoPage() {
   const { user, profile, isAdmin } = useAuth();
   useActionPermissions();
   const canSeeAll = isAdmin || canPerformAction("ver_todas_demandas", profile?.role);
-  const canSeeWorkloadByRole = isAdmin || canPerformAction("ver_carga_equipe", profile?.role);
   const canReassign = isAdmin || canPerformAction("gerenciar_ausencias_equipe", profile?.role);
-
-  const { data: workloadExtraUsers = [] } = useQuery({
-    queryKey: ["ver_carga_equipe_users"],
-    queryFn: async () => {
-      const { data } = await supabase.from("settings").select("value").eq("key", "ver_carga_equipe_users").maybeSingle();
-      return ((data?.value as unknown as string[]) || []);
-    },
-    staleTime: 60_000,
-  });
-  const canSeeWorkload = canSeeWorkloadByRole || (user ? workloadExtraUsers.includes(user.id) : false);
 
   const { data: dbPlannings = [], refetch } = useQuery({
     queryKey: ["plannings"],
@@ -595,15 +583,6 @@ export default function PlanejamentoPage() {
             </PopoverContent>
           </Popover>
         </div>
-
-        {/* WORKLOAD BAR */}
-        {canSeeWorkload && (
-          <PlanningWorkloadBar
-            plannings={planningsWithDerivedStatus}
-            activeFilter={filterAssignee}
-            onFilterByAssignee={setFilterAssignee}
-          />
-        )}
 
         {/* KANBAN */}
         {view === "kanban" && (

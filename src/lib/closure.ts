@@ -63,8 +63,16 @@ export function responsibilityMonths(inicio: string | null | undefined, fim: str
 }
 
 /** A month is closed when the conciliação contábil is completed (cascade rule). */
-export function monthsPending(months: { month: string; year: string }[], rows: { month: string; year: string; demand_type: string; status: string }[]) {
-  return months.filter((mo) => !rows.some((r) => r.month === mo.month && r.year === mo.year && r.demand_type === "conciliacao_contabil" && r.status === "completed"));
+/** Months before "Pendente a partir de" were delivered outside the system. */
+export function deliveredOutside(mo: { month: string; year: string }, pendenteDesde?: string | null) {
+  const p = parseComp(pendenteDesde);
+  if (!p) return false;
+  const y = +mo.year, m = +mo.month;
+  return y < p.y || (y === p.y && m < p.m);
+}
+
+export function monthsPending(months: { month: string; year: string }[], rows: { month: string; year: string; demand_type: string; status: string }[], pendenteDesde?: string | null) {
+  return months.filter((mo) => !deliveredOutside(mo, pendenteDesde) && !rows.some((r) => r.month === mo.month && r.year === mo.year && r.demand_type === "conciliacao_contabil" && r.status === "completed"));
 }
 
 /** Último mês "YYYY-MM" → last day of that month as ISO date (stored in data_fim_contrato). */

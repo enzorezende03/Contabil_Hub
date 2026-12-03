@@ -120,6 +120,13 @@
       "when": 1796324319321,
       "tag": "0016_client_closures",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796325138314,
+      "tag": "0017_closure_pendente_desde",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,11 @@ describe("encerramento", () => {
     ];
     expect(monthsPending(months, rows)).toEqual([{ month: "02", year: "2026" }]);
   });
+  it("meses antes de 'Pendente a partir de' não contam como pendentes", () => {
+    const months = responsibilityMonths("01/2020", "2022-03-31");
+    expect(months[0]).toEqual({ month: "01", year: "2022" });
+    expect(monthsPending(months, [], "2022-03-01")).toEqual([{ month: "03", year: "2022" }]);
+  });
   it("checklist exige DEFIS só no Simples e aceita 'não se aplica'", () => {
     const keys = ["fechamento_mensal", "balanco_encerramento", "ecd", "ecf", "entrega_arquivos", "termo_transferencia", "comunicacao_cliente"];
     const items = keys.map((k) => ({ item_key: k, status: k === "ecd" ? "nao_aplica" : "feito" }));

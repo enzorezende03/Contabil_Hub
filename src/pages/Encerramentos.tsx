@@ -33,7 +33,7 @@ export default function Encerramentos() {
     queryKey: ["closure-clients"],
     queryFn: async () => {
       const { data, error } = await supabase.from("clients")
-        .select("id, razao_social, cnpj, tributacao, competencia_inicio, data_fim_contrato, motivo_distrato, data_distrato, encerramento_prazo_entrega, encerramento_responsavel_id, encerramento_observacoes, situacao_contratual, encerrado_em, encerrado_por")
+        .select("id, razao_social, cnpj, tributacao, competencia_inicio, data_fim_contrato, motivo_distrato, data_distrato, encerramento_prazo_entrega, encerramento_responsavel_id, encerramento_observacoes, encerramento_pendente_desde, situacao_contratual, encerrado_em, encerrado_por")
         .in("situacao_contratual", ["em_encerramento", "encerrado"]).order("razao_social");
       if (error) throw error;
       return (data || []) as ClosureClient[];
@@ -118,7 +118,7 @@ export default function Encerramentos() {
                       <div className="flex items-center gap-2">
                         <div className="flex gap-0.5">
                           {pr?.strip.map((s) => (
-                            <div key={s.label} title={s.label} className="flex flex-col items-center"><CellTriBar statuses={s.statuses} /><span className="text-[9px] text-muted-foreground">{s.label.slice(0, 2)}</span></div>
+                            <div key={s.label} title={s.outside ? `${s.label} · Entregue fora do sistema` : s.label} className="flex flex-col items-center">{s.outside ? <div className="w-9 h-[22px] rounded-sm bg-muted-foreground/30 flex items-center justify-center text-[11px] text-muted-foreground">✓</div> : <CellTriBar statuses={s.statuses} />}<span className="text-[9px] text-muted-foreground">{s.label.slice(0, 2)}</span></div>
                           ))}
                         </div>
                         <span className="text-xs font-semibold tabular-nums">{pr?.pct ?? 0}%</span>

@@ -505,6 +505,7 @@ export type Database = {
           encerrado_em: string | null
           encerrado_por: string | null
           encerramento_observacoes: string | null
+          encerramento_pendente_desde: string | null
           encerramento_prazo_entrega: string | null
           encerramento_responsavel_id: string | null
           gclick_cliente_id: string | null
@@ -532,6 +533,7 @@ export type Database = {
           encerrado_em?: string | null
           encerrado_por?: string | null
           encerramento_observacoes?: string | null
+          encerramento_pendente_desde?: string | null
           encerramento_prazo_entrega?: string | null
           encerramento_responsavel_id?: string | null
           gclick_cliente_id?: string | null
@@ -558,6 +560,7 @@ export type Database = {
           encerrado_em?: string | null
           encerrado_por?: string | null
           encerramento_observacoes?: string | null
+          encerramento_pendente_desde?: string | null
           encerramento_prazo_entrega?: string | null
           encerramento_responsavel_id?: string | null
           gclick_cliente_id?: string | null

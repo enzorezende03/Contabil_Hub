@@ -12,12 +12,13 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescript
 import { toast } from "sonner";
 import { Paperclip, X, ExternalLink, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CLOSURE_BUCKET, checklistComplete, monthsPending, requiredItems, responsibilityMonths } from "@/lib/closure";
+import { CellTriBar } from "@/components/competencias/CellTriBar";
+import { CLOSURE_BUCKET, checklistComplete, deliveredOutside, monthsPending, requiredItems, responsibilityMonths } from "@/lib/closure";
 
 export type ClosureClient = {
   id: string; razao_social: string; cnpj: string; tributacao: string; competencia_inicio: string;
   data_fim_contrato: string | null; motivo_distrato: string | null; data_distrato: string | null;
-  encerramento_prazo_entrega: string | null; encerramento_responsavel_id: string | null; encerramento_observacoes: string | null;
+  encerramento_prazo_entrega: string | null; encerramento_responsavel_id: string | null; encerramento_observacoes: string | null; encerramento_pendente_desde?: string | null;
   situacao_contratual: string; encerrado_em: string | null; encerrado_por: string | null;
 };
 export type ClosureStatusRow = { client_id: string; month: string; year: string; demand_type: string; status: string };
@@ -30,16 +31,16 @@ const fmtD = (v?: string | null) => (v ? new Date(v + "T12:00:00").toLocaleDateS
 export function closureProgress(c: ClosureClient, rows: ClosureStatusRow[]) {
   const months = responsibilityMonths(c.competencia_inicio, c.data_fim_contrato);
   const mine = rows.filter((r) => r.client_id === c.id);
-  const pending = monthsPending(months, mine);
+  const pending = monthsPending(months, mine, c.encerramento_pendente_desde);
   let done = 0;
   months.forEach((mo) => ["lancamentos", "conciliacao_bancaria", "conciliacao_contabil"].forEach((t) => {
-    if (mine.some((r) => r.month === mo.month && r.year === mo.year && r.demand_type === t && r.status === "completed")) done++;
+    if (deliveredOutside(mo, c.encerramento_pendente_desde) || mine.some((r) => r.month === mo.month && r.year === mo.year && r.demand_type === t && r.status === "completed")) done++;
   }));
   const pct = months.length ? Math.round((done / (months.length * 3)) * 100) : 0;
   const strip = months.slice(-12).map((mo) => {
     const st: Record<string, any> = {};
     mine.forEach((r) => { if (r.month === mo.month && r.year === mo.year) st[r.demand_type] = r.status; });
-    return { label: `${mo.month}/${mo.year.slice(2)}`, statuses: st };
+    return { label: `${mo.month}/${mo.year.slice(2)}`, statuses: st, outside: deliveredOutside(mo, c.encerramento_pendente_desde) };
   });
   return { months, pending, pct, strip };
 }
@@ -53,6 +54,7 @@ export function ClosureDrawer({ client, rows, canManage, onClose }: { client: Cl
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pendDesde, setPendDesde] = useState<string | null>(null);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [justif, setJustif] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -131,6 +133,18 @@ export function ClosureDrawer({ client, rows, canManage, onClose }: { client: Cl
     refresh();
   };
 
+  const savePendDesde = async () => {
+    const v = pendDesde ?? "";
+    setBusy(true);
+    const { error } = await supabase.from("clients").update({ encerramento_pendente_desde: v ? `${v}-01` : null } as any).eq("id", client.id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Pendente a partir de atualizado");
+    setPendDesde(null);
+    qc.invalidateQueries({ queryKey: ["closure-clients"] });
+    refresh();
+  };
+
   const reopen = async () => {
     setBusy(true);
     const { error } = await supabase.rpc("reopen_client_closure" as any, { _client_id: client.id, _justificativa: justif.trim() });
@@ -170,6 +184,25 @@ export function ClosureDrawer({ client, rows, canManage, onClose }: { client: Cl
           {pr.pending.length === 0
             ? <p className="text-sm text-emerald-700 flex items-center gap-1"><CheckCircle2 className="h-4 w-4" />Todos os meses até o último estão concluídos.</p>
             : <p className="text-sm text-muted-foreground">Faltam {pr.pending.length} {pr.pending.length === 1 ? "mês" : "meses"}: {pr.pending.slice(0, 12).map((m) => `${m.month}/${m.year}`).join(", ")}{pr.pending.length > 12 ? "…" : ""}</p>}
+        </section>
+
+        <section className="mt-3 space-y-1">
+          <label htmlFor="cd-pend" className="text-sm font-medium">Pendente a partir de</label>
+          <div className="flex items-center gap-2">
+            <input id="cd-pend" type="month" className="h-9 rounded-md border bg-background px-2 text-sm disabled:opacity-60" disabled={!canManage || !isOpen}
+              value={pendDesde ?? (client.encerramento_pendente_desde?.slice(0, 7) || "")} onChange={(e) => setPendDesde(e.target.value)} />
+            {canManage && isOpen && pendDesde !== null && <Button size="sm" onClick={savePendDesde} disabled={busy}>Salvar</Button>}
+          </div>
+          <p className="text-xs text-muted-foreground">Meses anteriores aparecem como "Entregue fora do sistema" e não contam como pendentes.</p>
+          <div className="flex flex-wrap gap-0.5 pt-1">
+            {pr.strip.map((s) => (
+              <div key={s.label} title={s.outside ? `${s.label} · Entregue fora do sistema` : s.label} className="flex flex-col items-center">
+                {s.outside ? <div className="w-9 h-[22px] rounded-sm bg-muted-foreground/30 flex items-center justify-center text-[11px] text-muted-foreground">✓</div> : <CellTriBar statuses={s.statuses} />}
+                <span className="text-[9px] text-muted-foreground">{s.label}</span>
+              </div>
+            ))}
+          </div>
+          {pr.strip.some((s) => s.outside) && <p className="text-xs text-muted-foreground">✓ cinza = Entregue fora do sistema</p>}
         </section>
 
         <section className="mt-5 space-y-2">

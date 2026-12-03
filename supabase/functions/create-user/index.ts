@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
 
     if (createError || !newUser?.user) {
       console.error('createUser error', createError)
-      return new Response(JSON.stringify({ error: createError?.message || 'Erro ao criar usuário' }), {
+      return new Response(JSON.stringify({ error: /weak|easy to guess|pwned/i.test(createError?.message || '') ? 'Senha fraca ou muito conhecida. Use uma senha mais forte (misture letras, números e símbolos).' : (createError?.message || 'Erro ao criar usuário') }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }

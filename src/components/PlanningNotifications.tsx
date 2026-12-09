@@ -1,5 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
-import { Bell, Clock, AlertTriangle, CalendarClock, CheckCheck } from "lucide-react";
+import { Bell, Clock, AlertTriangle, CalendarClock, CheckCheck, Handshake } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useOutsourcingNotifications } from "@/hooks/use-outsourcing-notifications";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { type PlanningAlert, getMemberName } from "@/hooks/use-planning-alerts";
 import { Button } from "@/components/ui/button";
@@ -50,9 +53,19 @@ export function PlanningNotifications({ alerts, overdue, today, soon }: Props) {
   const visibleOverdue = useMemo(() => overdue.filter(filterFn), [overdue, dismissed]);
   const visibleToday = useMemo(() => today.filter(filterFn), [today, dismissed]);
   const visibleSoon = useMemo(() => soon.filter(filterFn), [soon, dismissed]);
-  const total = visibleAlerts.length;
+  const deadlineTotal = visibleAlerts.length;
+  const navigate = useNavigate();
+  const { isPartner } = useAuth();
+  const { notifications, markRead } = useOutsourcingNotifications();
+  const total = deadlineTotal + notifications.length;
+  const openOutsourcing = (id: string) => {
+    markRead([id]);
+    setOpen(false);
+    navigate(isPartner ? "/terceirizadas" : "/terceirizacao");
+  };
 
   const clearAll = () => {
+    markRead(notifications.map((n) => n.id));
     setDismissed(new Set(alerts.map((a) => a.id)));
   };
 
@@ -109,11 +122,11 @@ export function PlanningNotifications({ alerts, overdue, today, soon }: Props) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-0">
+      <PopoverContent align="end" className="w-80 p-0">
         <div className="px-3 py-2 border-b flex items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-semibold">Notificações</h4>
-            <p className="text-[10px] text-muted-foreground">{total} alerta{total !== 1 ? "s" : ""} de prazo</p>
+            <p className="text-[10px] text-muted-foreground">{total} aviso{total !== 1 ? "s" : ""}</p>
           </div>
           {total > 0 && (
             <button
@@ -131,6 +144,34 @@ export function PlanningNotifications({ alerts, overdue, today, soon }: Props) {
             <p className="text-xs text-muted-foreground text-center py-4">Nenhum alerta ✅</p>
           ) : (
             <>
+              {notifications.length > 0 && (
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-primary px-1">
+                    <Handshake className="w-3.5 h-3.5" />
+                    Terceirização ({notifications.length})
+                  </div>
+                  {notifications.slice(0, 8).map((n) => (
+                    <div key={n.id} className="group flex items-start justify-between gap-2 px-2 py-1.5 rounded hover:bg-muted/50 text-xs">
+                      <button type="button" onClick={() => openOutsourcing(n.id)} className="min-w-0 flex-1 text-left">
+                        <p className="font-medium truncate">{n.client_name}</p>
+                        <p className="text-foreground/80">{n.titulo}</p>
+                        {n.texto && <p className="text-muted-foreground text-[10px] line-clamp-2">{n.texto}</p>}
+                        <p className="text-muted-foreground text-[10px]">
+                          {new Date(n.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                        </p>
+                      </button>
+                      <button
+                        onClick={() => markRead([n.id])}
+                        className="opacity-0 group-hover:opacity-100 text-[10px] text-muted-foreground hover:text-foreground transition-opacity px-1.5 py-0.5 rounded hover:bg-background"
+                        title="Marcar como lido"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                  {notifications.length > 8 && <p className="text-[10px] text-muted-foreground px-2">+{notifications.length - 8} mais</p>}
+                </div>
+              )}
               {renderGroup(visibleOverdue, "Atrasados", "overdue")}
               {renderGroup(visibleToday, "Vencem hoje", "today")}
               {renderGroup(visibleSoon, "Próximos do prazo", "soon")}

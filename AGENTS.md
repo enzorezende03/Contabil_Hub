@@ -19,3 +19,6 @@
 - "Último mês de responsabilidade" is stored in the existing `data_fim_contrato` (last day of month) and the motivo in `motivo_distrato`; no duplicate fields — why: existing month blocking keeps working.
 - Situação changes only by coord/admin (trigger `guard_client_situacao`), concluding requires `closure_checklist_complete`, reopening only via RPC `reopen_client_closure` with justificativa; changes are logged to `client_closure_events` — why: auditable, server-enforced rules.
 - Closure checklist keys/labels live in `src/lib/closure.ts` and must match `closure_checklist_complete` — why: one list for UI and DB.
+
+## Avisos da Terceirização
+- Outsourcing notifications are rows in `outsourcing_notifications`, created only by triggers (`notify_outsourcing_link_change`, `notify_outsourcing_note`) through `notify_outsourcing()`; the side is chosen by `is_partner(actor)` (partner acts → management roles, 2M acts → that partner's users). The bell reads them via `useOutsourcingNotifications` — why: recipients are decided server-side, never by the client.

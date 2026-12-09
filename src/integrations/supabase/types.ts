@@ -1028,6 +1028,43 @@ export type Database = {
         }
         Relationships: []
       }
+      outsourcing_notifications: {
+        Row: {
+          actor_id: string | null
+          client_name: string
+          created_at: string
+          id: string
+          outsourcing_id: string | null
+          read_at: string | null
+          texto: string
+          titulo: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          client_name?: string
+          created_at?: string
+          id?: string
+          outsourcing_id?: string | null
+          read_at?: string | null
+          texto?: string
+          titulo: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          client_name?: string
+          created_at?: string
+          id?: string
+          outsourcing_id?: string | null
+          read_at?: string | null
+          texto?: string
+          titulo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       outsourcing_partners: {
         Row: {
           ativo: boolean
@@ -1992,6 +2029,17 @@ export type Database = {
       is_coordenacao: { Args: { _user_id: string }; Returns: boolean }
       is_partner: { Args: { _user_id?: string }; Returns: boolean }
       is_team_member: { Args: { _user_id: string }; Returns: boolean }
+      notify_outsourcing: {
+        Args: {
+          _actor: string
+          _client_id: string
+          _outsourcing_id: string
+          _partner_id: string
+          _texto: string
+          _titulo: string
+        }
+        Returns: undefined
+      }
       outsourcing_people: {
         Args: { _outsourcing_id: string }
         Returns: {
@@ -1999,6 +2047,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      outsourcing_situacao_label: { Args: { _s: string }; Returns: string }
       partner_can_access: {
         Args: { _client_id: string; _competencia: string }
         Returns: boolean

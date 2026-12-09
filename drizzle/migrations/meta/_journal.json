@@ -127,6 +127,20 @@
       "when": 1796325138314,
       "tag": "0017_closure_pendente_desde",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796847576725,
+      "tag": "0018_outsourcing_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796847615221,
+      "tag": "0019_outsourcing_notifications_policy_perf",
+      "breakpoints": true
     }
   ]
 }

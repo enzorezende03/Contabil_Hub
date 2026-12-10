@@ -14,6 +14,8 @@
 - Partner review submissions get their reviewer from trigger `set_partner_submission_reviewer` (previous reviewer of that empresa/competência, else the vínculo's `responsavel_2m`); the partner UI shows no reviewer picker — why: partners must not choose reviewers and coordination reassignments stay valid.
 - On Pendências, `isPartner` shows only view/answer/comment/attach (`PartnerItemActions`, card `partnerMode`); create, redistribute, cobrar, resolver, cancel/excluir stay hidden — why: partners only respond.
 
+- Partner situação moves come from `partnerSituacaoOptions` (`src/lib/outsourcing.ts`) and must match trigger `guard_client_outsourcing_partner_update`: from start states into the working states, never back, never to concluída/encerrada — why: a freshly released repasse must not be locked for the partner.
+
 ## Encerramentos (distrato/baixa)
 - `clients.situacao_contratual` (ativo/em_encerramento/encerrado) drives visibility: Fechamento shows only `ativo` (or one client via `?encerramento=<razão>`), Minhas empresas/Planejamento/new-task pickers hide `encerrado` — why: closing clients keep their records but leave operational screens.
 - "Último mês de responsabilidade" is stored in the existing `data_fim_contrato` (last day of month) and the motivo in `motivo_distrato`; no duplicate fields — why: existing month blocking keeps working.

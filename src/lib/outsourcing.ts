@@ -35,6 +35,15 @@ export const SITUACAO_LABELS: Record<string, string> = {
 
 /** Situações que o parceiro pode escolher (o banco também impõe). */
 export const PARTNER_SITUACOES = ["em_andamento", "pendencia_2m", "em_revisao"] as const;
+/** Situações de partida de onde o parceiro pode sair (sem poder voltar). Deve bater com guard_client_outsourcing_partner_update. */
+export const PARTNER_START_SITUACOES = ["aguardando_acesso", "liberada"] as const;
+/** Opções de situação que o parceiro vê a partir da situação atual; só a atual = travado. */
+export function partnerSituacaoOptions(current: string): string[] {
+  const allowed = PARTNER_SITUACOES as readonly string[];
+  if (allowed.includes(current)) return [...allowed];
+  if ((PARTNER_START_SITUACOES as readonly string[]).includes(current)) return [current, ...allowed];
+  return [current];
+}
 /** "Em execução pelo parceiro" no indicador da 2M. */
 export const EXECUCAO_SITUACOES = ["liberada", "em_andamento", "pendencia_2m"];
 

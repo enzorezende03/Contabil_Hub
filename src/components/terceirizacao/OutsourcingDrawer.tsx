@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { AlertTriangle, Paperclip, X } from "lucide-react";
 import {
-  ATTACHMENT_ACCEPT, OUTSOURCING_ACCESS_LABELS, OUTSOURCING_BUCKET, OUTSOURCING_SERVICES, PARTNER_SITUACOES,
+  ATTACHMENT_ACCEPT, OUTSOURCING_ACCESS_LABELS, OUTSOURCING_BUCKET, OUTSOURCING_SERVICES, partnerSituacaoOptions,
   REVOKE_REMINDER, SITUACAO_LABELS, fmtComp, needsRevokeReminder, type OutsourcingAttachment,
 } from "@/lib/outsourcing";
 import { ServiceChecks } from "./ServiceChecks";
@@ -103,7 +103,8 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
   const is2M = mode === "2m";
   const editable = canEdit;
   const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
-  const partnerCanSetSituacao = (PARTNER_SITUACOES as readonly string[]).includes(link.situacao);
+  const partnerOptions = partnerSituacaoOptions(link.situacao);
+  const partnerCanSetSituacao = partnerOptions.length > 1;
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["outsourcing-links"] });
@@ -250,7 +251,7 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
               <Select disabled={!editable || (!is2M && !partnerCanSetSituacao)} value={form.situacao} onValueChange={(v) => set("situacao", v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {(is2M ? Object.keys(SITUACAO_LABELS) : partnerCanSetSituacao ? [...PARTNER_SITUACOES] : [link.situacao]).map((s) => (
+                  {(is2M ? Object.keys(SITUACAO_LABELS) : partnerOptions).map((s) => (
                     <SelectItem key={s} value={s}>{SITUACAO_LABELS[s] || s}</SelectItem>
                   ))}
                 </SelectContent>

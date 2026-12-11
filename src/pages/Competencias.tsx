@@ -1501,7 +1501,6 @@ export default function CompetenciasPage() {
                         const level = matrix[client][m];
                         const cfg = LEVEL_CONFIG[level];
                         const isDisabled = level === "disabled";
-                        const canToggle = !isDisabled && (level === "none" || level === "sem_movimento");
 
                         const statusLabel: Record<string, string> = {
                           not_started: "Não iniciada", in_progress: "Em andamento",
@@ -1537,15 +1536,9 @@ export default function CompetenciasPage() {
                                 <TooltipTrigger asChild>
                                   <div
                                     className={`w-full h-full rounded-sm ${
-                                      isDisabled ? "cursor-not-allowed" : canToggle ? "cursor-pointer hover:ring-2 hover:ring-primary/40 transition-all" : "cursor-pointer hover:ring-2 hover:ring-primary/40 transition-all"
+                                      isDisabled ? "cursor-not-allowed" : "cursor-pointer hover:ring-2 hover:ring-primary/40 transition-all"
                                     }`}
-                                    onClick={
-                                      isDisabled
-                                        ? undefined
-                                        : canToggle
-                                        ? () => toggleSemMovimento(client, m)
-                                        : () => setPanelClient(client)
-                                    }
+                                    onClick={isDisabled ? undefined : () => setPanelClient(client)}
                                   >
                                     <CellTriBar
                                       mode={triMode}
@@ -1593,7 +1586,7 @@ export default function CompetenciasPage() {
                                         </div>
                                       )}
                                       <div className="px-3 py-1.5 border-t border-border/60 text-[10px] text-muted-foreground">
-                                        {canToggle ? "Clique para alternar sem movimento" : "Clique para ver detalhes"}
+                                        Clique para atualizar o mês
                                       </div>
                                     </div>
                                   )}

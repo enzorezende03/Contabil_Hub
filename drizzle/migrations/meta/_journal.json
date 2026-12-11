@@ -148,6 +148,13 @@
       "when": 1796915910551,
       "tag": "0020_partner_can_start_from_liberada",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797024288514,
+      "tag": "0021_restrict_holidays_to_active_staff",
+      "breakpoints": true
     }
   ]
 }

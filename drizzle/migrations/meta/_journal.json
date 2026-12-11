@@ -155,6 +155,13 @@
       "when": 1797024288514,
       "tag": "0021_restrict_holidays_to_active_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797024787339,
+      "tag": "0022_allow_management_to_update_closing_entries",
+      "breakpoints": true
     }
   ]
 }

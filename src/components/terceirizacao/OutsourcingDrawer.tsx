@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MonthPicker } from "@/components/MonthPicker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -216,8 +217,8 @@ export function OutsourcingDrawer({ link, clientName, partnerName, mode, canEdit
                 </Select>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><Label htmlFor="od-1">Competência início</Label><Input id="od-1" type="month" disabled={!editable} value={toMonth(form.competencia_inicio)} onChange={(e) => set("competencia_inicio", fromMonth(e.target.value))} /></div>
-                <div><Label htmlFor="od-2">Competência fim</Label><Input id="od-2" type="month" disabled={!editable} value={toMonth(form.competencia_fim)} onChange={(e) => set("competencia_fim", fromMonth(e.target.value))} /></div>
+                <div><Label htmlFor="od-1">Competência início</Label><MonthPicker id="od-1" label="Competência início" allowEmpty={false} disabled={!editable} value={toMonth(form.competencia_inicio)} onChange={(v) => set("competencia_inicio", fromMonth(v))} /></div>
+                <div><Label htmlFor="od-2">Competência fim</Label><MonthPicker id="od-2" label="Competência fim" disabled={!editable} value={toMonth(form.competencia_fim)} onChange={(v) => set("competencia_fim", fromMonth(v))} /></div>
               </div>
               <div>
                 <Label>Serviços</Label>

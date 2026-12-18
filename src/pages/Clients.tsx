@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { MonthPicker } from "@/components/MonthPicker";
 import { isManagementRole } from "@/lib/roles";
 import { Checkbox } from "@/components/ui/checkbox";
 import AppLayout from "@/components/AppLayout";
@@ -902,7 +903,7 @@ export default function Clients() {
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="cl-ultimo">Último mês de responsabilidade *</Label>
-                        <Input id="cl-ultimo" type="month" value={form.ultimo_mes} onChange={(e) => setForm({ ...form, ultimo_mes: e.target.value })} />
+                        <MonthPicker id="cl-ultimo" label="Último mês de responsabilidade" value={form.ultimo_mes} onChange={(v) => setForm({ ...form, ultimo_mes: v })} />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="cl-prazo">Prazo final de entrega</Label>

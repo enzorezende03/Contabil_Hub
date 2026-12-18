@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MonthPicker } from "@/components/MonthPicker";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -50,7 +51,7 @@ export function RepassarDialog({ open, onOpenChange, clients, partners }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Repassar empresa</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div><Label>Empresa</Label><ClientSearchSelect clients={clients} value={f.client_id} onChange={(v) => set("client_id", v)} /></div>
@@ -62,8 +63,8 @@ export function RepassarDialog({ open, onOpenChange, clients, partners }: {
             </Select>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label htmlFor="rp-ini">Competência início</Label><Input id="rp-ini" type="month" value={f.ini} onChange={(e) => set("ini", e.target.value)} /></div>
-            <div><Label htmlFor="rp-fim">Competência fim</Label><Input id="rp-fim" type="month" value={f.fim} onChange={(e) => set("fim", e.target.value)} /></div>
+            <div><Label htmlFor="rp-ini">Competência início</Label><MonthPicker id="rp-ini" label="Competência início" allowEmpty={false} value={f.ini} onChange={(v) => set("ini", v)} /></div>
+            <div><Label htmlFor="rp-fim">Competência fim</Label><MonthPicker id="rp-fim" label="Competência fim" value={f.fim} onChange={(v) => set("fim", v)} /></div>
           </div>
           <div><Label>Serviços</Label><ServiceChecks value={f.servicos} onChange={(v) => set("servicos", v)} /></div>
           <div className="grid grid-cols-2 gap-3">

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { MonthPicker } from "@/components/MonthPicker";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -194,8 +195,8 @@ export function ClosureDrawer({ client, rows, canManage, onClose }: { client: Cl
         <section className="mt-3 space-y-1">
           <label htmlFor="cd-pend" className="text-sm font-medium">Pendente a partir de</label>
           <div className="flex items-center gap-2">
-            <input id="cd-pend" type="month" className="h-9 rounded-md border bg-background px-2 text-sm disabled:opacity-60" disabled={!canManage || !isOpen}
-              value={pendDesde ?? (client.encerramento_pendente_desde?.slice(0, 7) || "")} onChange={(e) => setPendDesde(e.target.value)} />
+            <div className="w-64"><MonthPicker id="cd-pend" label="Pendente a partir de" disabled={!canManage || !isOpen}
+              value={pendDesde ?? (client.encerramento_pendente_desde?.slice(0, 7) || "")} onChange={(v) => setPendDesde(v)} /></div>
             {canManage && isOpen && pendDesde !== null && <Button size="sm" onClick={savePendDesde} disabled={busy}>Salvar</Button>}
           </div>
           <p className="text-xs text-muted-foreground">Meses anteriores aparecem como "Entregue fora do sistema" e não contam como pendentes.</p>
